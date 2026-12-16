@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>誰是賊王 V14｜AI 專家流派試玩版</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --green: #10b981;
+    --p0: #3b82f6;
+    --p1: #10b981;
+    --p2: #a855f7;
+    --p3: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 24px;
+  }
+  header {
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.3px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #1e3a5f;
+    color: #7dd3fc;
+    border: 1px solid #0284c7;
+  }
+  .badge.red-on {
+    background: #7f1d1d;
+    color: #fecaca;
+    border-color: #ef4444;
+    animation: pulseRed 1.6s infinite;
+  }
+  @keyframes pulseRed {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+  }
+  .hdr-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.14s ease;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.12); border-color: #64748b; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  button.gold { background: #b45309; border-color: #f59e0b; color: #fff; }
+  button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+  button.success { background: #047857; border-color: #10b981; color: #fff; }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 860px) {
+    .container { grid-template-columns: 1.55fr 1fr; align-items: start; }
+  }
+
+  .card-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  /* Players Strip */
+  .players-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 600px) {
+    .players-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .players-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+  .p-card {
+    background: #162032;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .p-card.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(245,158,11,0.22);
+    background: #1c2940;
+  }
+  .p-card.winner {
+    border-color: #22c55e;
+    box-shadow: 0 0 12px rgba(34,197,94,0.35);
+  }
+  .p-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .p-name {
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .p-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .p-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #0f172a;
+    color: var(--muted);
+    border: 1px solid #334155;
+    white-space: nowrap;
+  }
+  .p-tag.human { color: #fde047; border-color: #ca8a04; background: #422006; }
+  .p-tag.apex { color: #fca5a5; border-color: #dc2626; background: #450a0a; }
+  .p-tag.coin { color: #fcd34d; border-color: #d97706; background: #451a03; }
+  .p-tag.grand { color: #c4b5fd; border-color: #7c3aed; background: #2e1065; }
+  .p-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .score-bar {
+    height: 6px;
+    background: #0f172a;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+    position: relative;
+  }
+  .score-fill { height: 100%; transition: width 0.25s ease; }
+  .redline-tick {
+    position: absolute;
+    left: 70%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ef4444;
+    z-index: 2;
+  }
+
+  /* Redline Banner */
+  .red-banner {
+    display: none;
+    background: linear-gradient(90deg, #7f1d1d, #991b1b);
+    border: 1px solid #f87171;
+    color: #fef2f2;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .red-banner.show { display: flex; }
+
+  /* 6-Slot Mansion Board (3x2: 1-2-3 / 4-5-6) */
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .slot {
+    background: #131c2e;
+    border: 2px solid #334155;
+    border-radius: 11px;
+    padding: 9px 8px;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .slot.die-match {
+    box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45);
+  }
+  .slot.selectable {
+    cursor: pointer;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56,189,248,0.28);
+    background: #17253d;
+  }
+  .slot.selectable:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .slot.selectable-s4 {
+    cursor: pointer;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245,158,11,0.34);
+    background: #272215;
+  }
+  .slot.selectable-retreat {
+    cursor: pointer;
+    border-color: #a855f7;
+    box-shadow: 0 0 0 2px rgba(168,85,247,0.34);
+  }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .slot-num {
+    font-weight: 900;
+    font-size: 15px;
+    color: #e2e8f0;
+  }
+  .slot-vp {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #fbbf24;
+    border: 1px solid #475569;
+  }
+  .slot-vp.boosted {
+    background: #7f1d1d;
+    color: #fef08a;
+    border-color: #ef4444;
+  }
+  .slot-role {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 2px 0 6px;
+    line-height: 1.25;
+  }
+  .occupant {
+    border-radius: 8px;
+    padding: 6px 7px;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 36px;
+  }
+  .occupant.empty {
+    background: rgba(15,23,42,0.55);
+    border: 1px dashed #334155;
+    color: #64748b;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .occupant.rookie {
+    border: 2px solid currentColor;
+    background: rgba(15,23,42,0.85);
+  }
+  .occupant.vet {
+    border: 3px double #fde047;
+    box-shadow: inset 0 0 10px rgba(250,204,21,0.22);
+  }
+  .shield-pill {
+    font-size: 11px;
+    background: #0c4a6e;
+    color: #bae6fd;
+    border: 1px solid #38bdf8;
+    padding: 1px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .slot-action-tag {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    padding: 3px 4px;
+    border-radius: 6px;
+    background: #0284c7;
+    color: #fff;
+  }
+  .slot-action-tag.cost1 { background: #b45309; }
+  .slot-action-tag.s4 { background: #d97706; }
+
+  /* Control Dock */
+  .dock {
+    margin-top: 12px;
+    background: #141e31;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px;
+  }
+  .dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .die-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .die-face {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 900;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .stage-prompt {
+    font-size: 13px;
+    color: #e2e8f0;
+    line-height: 1.45;
+    margin-bottom: 9px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .advisor-box {
+    margin-top: 9px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: #172554;
+    border: 1px solid #3b82f6;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #dbeafe;
+    display: none;
+  }
+  .advisor-box.show { display: block; }
+
+  /* Right Column: Info & Log */
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .meta-bar b { color: var(--text); }
+  .log-box {
+    height: 360px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.8px;
+    line-height: 1.55;
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #cbd5e1;
+  }
+  .log-line { margin-bottom: 3px; }
+  .log-line.red { color: #fca5a5; font-weight: 700; }
+  .log-line.win { color: #86efac; font-weight: 800; }
+  .log-line.human { color: #fde047; }
+
+  .persona-legend {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .persona-legend b { color: #e2e8f0; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 60;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid #475569;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 17px; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+  select, textarea {
+    width: 100%;
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .seat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .seat-row {
+    display: grid;
+    grid-template-columns: 95px 1fr;
+    align-items: center;
+    gap: 8px;
+    background: #131d31;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .preset-row button { font-size: 11.5px; padding: 5px 8px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .kpi-item {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🎲 誰是賊王 V14</span>
+    <span class="badge" id="hdrRuleBadge">W2 ±1~2 · #2A1</span>
+    <span class="badge red-on" id="hdrRedBadge" style="display:none;">🚨 7分紅線</span>
+  </div>
+  <div class="hdr-btns">
+    <button onclick="openSetup()">⚙️ 對局與 AI 流派</button>
+    <button onclick="openReport()" id="btnReport">📊 戰報</button>
+    <button class="primary" onclick="restartSameConfig()">🔄 再開一局</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Left Main Board -->
+  <div>
+    <div id="playersStrip" class="players-grid"></div>
+
+    <div id="redBanner" class="red-banner">
+      <span>🚨 7 分紅線啟動！#3 與 #5 已覆蓋為 +2 分，全場升格一律 +2 分</span>
+      <span id="redTriggerInfo"></span>
+    </div>
+
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12.5px;color:var(--muted);">
+        <span>🏛️ 豪宅潛入圖板（#1–#3 上排 / #4–#6 下排）</span>
+        <span>公區護盾：<b id="poolShieldTxt" style="color:#7dd3fc;">6</b> / 6</span>
+      </div>
+      <div id="boardGrid" class="board-grid"></div>
+
+      <!-- Action Dock -->
+      <div class="dock">
+        <div class="dock-head">
+          <div class="die-box">
+            <span id="turnOwnerTxt">P1 回合</span>
+            <span class="die-face" id="dieFace">-</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btnAdvisor" onclick="toggleAdvisor()" style="font-size:12px;padding:5px 9px;">🧠 E_APEX 軍師建議</button>
+          </div>
+        </div>
+        <div id="stagePrompt" class="stage-prompt">點擊下方「擲骰」開始回合。</div>
+        <div id="actionBtns" class="btn-row"></div>
+        <div id="advisorBox" class="advisor-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Telemetry & Log -->
+  <div class="card-box">
+    <div class="meta-bar">
+      <span>輪次：<b id="metaRound">R1</b></span>
+      <span>總動：<b id="metaTurns">0</b></span>
+      <span>射程：<b id="metaShift">±1~2</b></span>
+      <span>3幣直覺：<b id="metaHI">開</b></span>
+      <span>護航賞金：<b>#2A1</b></span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:13px;font-weight:800;">📜 實時對局紀錄</span>
+      <span style="font-size:11px;color:var(--muted);" id="coinCheckTxt">金幣閉合 ✅</span>
+    </div>
+    <div id="logBox" class="log-box"></div>
+
+    <div class="persona-legend">
+      <div style="font-weight:800;color:#e2e8f0;margin-bottom:3px;">🤖 內建 AI 流派說明</div>
+      • <b>平衡專家 (E_BASE)</b>：原 V14 網頁版標準專家，攻守與控幣均衡。<br>
+      • <b>控幣蓄力 (E_COIN)</b>：4P 混戰霸主，高持幣、善休整、重視 3 幣直覺與改命彈性。<br>
+      • <b>進階精算 (E_GRAND)</b>：2P 循環霸主，強化下家威脅加權、避 0 幣斷崖與主動撤回防偷。<br>
+      • <b>終極大師 (E_APEX)</b>：合體 E_COIN 經濟＋E_GRAND 威脅與撤回，2P/4P 雙料最強。<br>
+      • <b>極速搶分 (E_RUSH)</b>：高侵略衝分派，較少休整、容易掉 0 幣。<br>
+      • <b>均衡新手 (BALANCED)</b>：一般中階陪練，適合輕鬆測試手感。
+    </div>
+  </div>
+</div>
+
+<!-- Setup Modal -->
+<div class="modal-bg" id="setupModal">
+  <div class="modal">
+    <h2>⚙️ 對局規則與 AI 專家流派設定</h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label>遊玩人數</label>
+        <select id="cfgPlayers" onchange="renderSeatConfig()">
+          <option value="2">2P 雙人對決</option>
+          <option value="3">3P 三人鼎立</option>
+          <option value="4" selected>4P 四人混戰</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>1 幣改命射程</label>
+        <select id="cfgShift">
+          <option value="1">W1（±1 格）</option>
+          <option value="2" selected>W2（±1～2 格｜V14標準）</option>
+          <option value="3">W3（±1～3 格｜流暢版）</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label>3 幣重金直覺</label>
+        <select id="cfgHI">
+          <option value="1" selected>開啟（V14 標準）</option>
+          <option value="0">關閉（瘦身版｜建議搭 W2）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>AI 行動速度</label>
+        <select id="cfgSpeed">
+          <option value="120">極速 (0.12s)</option>
+          <option value="520" selected>標準 (0.52s)</option>
+          <option value="1050">慢速觀察 (1.05s)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>快速套用 AI 陣容預設（保留人類於 P1 或自選）</label>
+      <div class="preset-row">
+        <button onclick="applyPreset('BASE')">原版平衡專家</button>
+        <button class="gold" onclick="applyPreset('COIN')">4P 霸主·控幣</button>
+        <button style="background:#4c1d95;border-color:#8b5cf6;" onclick="applyPreset('GRAND')">2P 霸主·精算</button>
+        <button class="danger" onclick="applyPreset('APEX')">終極魔王 E_APEX</button>
+        <button class="primary" onclick="applyPreset('MIX')">三流派混戰</button>
+        <button class="success" onclick="applyPreset('BALANCED')">均衡新手場</button>
+        <button onclick="applyPreset('SPECTATE')">純 AI 觀戰</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>各順位控制器與流派（可自由混搭）</label>
+      <div id="seatConfigList" class="seat-grid"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button onclick="closeSetup()">取消</button>
+      <button class="primary" onclick="startFromSetup()">🚀 套用並開始新局</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal">
+    <h2>📊 對局遙測戰報（Markdown + JSON）</h2>
+    <div id="reportSummary" class="kpi-grid"></div>
+    <div class="form-group">
+      <label>完整戰報（與 V14 遙測格式相容，可直接貼回分析）</label>
+      <textarea id="reportText" rows="13" readonly></textarea>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;gap:6px;">
+        <button class="primary" onclick="copyReport()">📋 複製戰報</button>
+        <button class="success" onclick="downloadReport()">💾 下載 .md 檔</button>
+      </div>
+      <button onclick="closeReport()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// CORE ENGINE — V14_SELF_MIRROR_C2_2A1_B1 + Multi-Persona Expert AI
+// ============================================================================
+const BASE_PTS = [0, 2, 2, 1, 2, 1, 2];
+const ROLE_INFO = {
+  1: { name: '打手', skill: '借刀', desc: '複製敵方 #2/#4/#5/#6 絕活' },
+  2: { name: '保鏢', skill: '護航', desc: '替己方無盾菜鳥掛盾（卸盾+1幣）' },
+  3: { name: '鎖匠', skill: '開鎖', desc: '讓另1名己方菜鳥直接升格得分' },
+  4: { name: '會計', skill: '洗錢', desc: '立即從公區獲得 +1 行動幣' },
+  5: { name: '搶匪', skill: '黑吃黑', desc: '踢敵老手＋偷1幣＋進駐菜鳥' },
+  6: { name: '帶路人', skill: '潛入', desc: '增援1名菜鳥進 #1～#5 空位' }
+};
+
+const SEAT_DEFAULTS = [
+  { name: '藍影老大', color: '#3b82f6' },
+  { name: '翠綠遊俠', color: '#10b981' },
+  { name: '紫晶霸主', color: '#a855f7' },
+  { name: '赤焰領主', color: '#ef4444' }
+];
+
+const PERSONAS = {
+  HUMAN: {
+    id: 'HUMAN', label: '👤 真人玩家', short: 'HUMAN', tagClass: 'human'
+  },
+  E_BASE: {
+    id: 'E_BASE', label: '平衡專家 (E_BASE·原版)', short: 'E_BASE', tagClass: '',
+    w_score:10.0, w_opp:1.5, w_coin:3.2, w_ocoin:0.45, w_ready:8.5,
+    w_basic:2.1, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
+    w_next:2.6, w_self:16.0, w_threat:48.0, noise:0.15, restScale:1.0,
+    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
+  },
+  E_COIN: {
+    id: 'E_COIN', label: '控幣蓄力 (E_COIN·4P霸主)', short: 'E_COIN', tagClass: 'coin',
+    w_score:10.0, w_opp:1.5, w_coin:5.0, w_ocoin:0.9, w_ready:12.5,
+    w_basic:1.8, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
+    w_next:2.6, w_self:16.0, w_threat:48.0, noise:0.15, restScale:0.45,
+    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
+  },
+  E_GRAND: {
+    id: 'E_GRAND', label: '進階精算 (E_GRAND·2P霸主)', short: 'E_GRAND', tagClass: 'grand',
+    w_score:10.5, w_opp:1.8, w_coin:3.4, w_ocoin:0.9, w_ready:8.5,
+    w_basic:2.2, w_ebasic:1.5, w_shield:2.6, w_awk:0.0, w_eawk:0.2,
+    w_next:3.0, w_self:18.0, w_threat:58.0, noise:0.15, restScale:0.55,
+    seatWeightedThreat:true, zeroCoinCliff:true, antiStealVet:true, nonLinearCoin:true
+  },
+  E_APEX: {
+    id: 'E_APEX', label: '終極大師 (E_APEX·雙料最強)', short: 'E_APEX', tagClass: 'apex',
+    w_score:10.0, w_opp:1.5, w_coin:5.0, w_ocoin:1.0, w_ready:12.5,
+    w_basic:1.9, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
+    w_next:2.6, w_self:16.0, w_threat:58.0, noise:0.15, restScale:0.45,
+    seatWeightedThreat:true, zeroCoinCliff:false, antiStealVet:true, nonLinearCoin:false
+  },
+  E_RUSH: {
+    id: 'E_RUSH', label: '極速搶分 (E_RUSH·侵略派)', short: 'E_RUSH', tagClass: '',
+    w_score:15.0, w_opp:1.5, w_coin:2.4, w_ocoin:0.45, w_ready:8.5,
+    w_basic:2.4, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
+    w_next:4.2, w_self:24.0, w_threat:22.0, noise:0.15, restScale:1.0,
+    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
+  },
+  BALANCED: {
+    id: 'BALANCED', label: '均衡新手 (BALANCED)', short: 'BAL', tagClass: '',
+    w_score:10.0, w_opp:1.5, w_coin:1.2, w_ocoin:0.45, w_ready:3.0,
+    w_basic:1.6, w_ebasic:1.1, w_shield:1.7, w_awk:0.3, w_eawk:0.3,
+    w_next:2.6, w_self:7.0, w_threat:30.0, noise:1.2, restScale:1.0,
+    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
+  }
+};
+
+let cfg = {
+  numPlayers: 4,
+  maxShift: 2,
+  allowHI: true,
+  aiSpeed: 520,
+  seats: ['HUMAN', 'E_BASE', 'E_COIN', 'E_APEX']
+};
+
+let G = null;
+let aiTimer = null;
+let advisorOpen = false;
+let s4SubMode = null;
+let s4PendingCard = null;
+let s4PendingCopy = 0;
+
+function createInitialState(config) {
+  const np = config.numPlayers;
+  const slots = [null];
+  for (let i = 1; i <= 6; i++) slots.push({ owner: -1, awk: false, sh: false });
+  const players = [];
+  for (let i = 0; i < np; i++) {
+    const pid = config.seats[i] || 'E_BASE';
+    players.push({
+      id: i,
+      name: pid === 'HUMAN' ? '你' : SEAT_DEFAULTS[i].name,
+      color: SEAT_DEFAULTS[i].color,
+      persona: pid,
+      score: 0,
+      coins: 2
+    });
+  }
+  const cardsTel = {};
+  for (let i = 1; i <= 6; i++) {
+    cardsTel[i] = {
+      pushed:0, cavalryPulledCount:0, warpSeizedCount:0, skillTriggered:0,
+      awakened:0, pointsScored:0, assistedAwakenings:0, assistedPoints:0, tacticalRetreats:0
+    };
+  }
+  return {
+    config: JSON.parse(JSON.stringify(config)),
+    slots,
+    players,
+    pool: 6,
+    target: 10,
+    redActive: false,
+    redTriggeredRound: null,
+    redTriggeredBy: null,
+    turnIndex: 0,
+    round: 1,
+    activeSeat: 0,
+    phase: 'ROLL',
+    die: null,
+    lastPush: null,
+    winnerSeatId: null,
+    startTime: Date.now(),
+    endTime: null,
+    logs: [],
+    turnStartScore: 0,
+    turnStartWasBehind: false,
+    tel: {
+      totalTurns: 0,
+      zeroCoinTurns: 0,
+      dialTouches: 0,
+      burst4VPCount: 0,
+      suddenWinFrom6OrLess: false,
+      finalTurnOvertake: false,
+      hiFinish: false,
+      hiBlockedByEnemyAwkCount: 0,
+      cavalryAdvanceCount: 0,
+      warpSeizeCount: 0,
+      card5StealWhiff: 0,
+      phase2Choices: { direct_0c:0, shift_1c:0, heavyIntuition:0, rest_2coin:0 },
+      clashChoices: { kickBaseCount:0, kickAwkCount:0 },
+      phase4CommandChoices: { freeSelfSkill:0, freeAllySkill:0, fallbackRetreat0Coin:0, passTurn:0 },
+      mirrorBreakdown: { 2:0, 4:0, 5:0, 6:0 },
+      coinSources: {
+        initial: np * 2, rest:0, shieldInsurance:0, shieldPromote:0,
+        card4Base:0, card4AwkSupply:0, card1Mirror4:0, card5Steal:0
+      },
+      coinSinks: { shiftCost:0, heavyIntuitionCost:0, overflowLost:0 },
+      tokenStats: { shieldApplied:0, shieldRemovedOnAwk:0, shieldInsuranceByClash:0 },
+      cards: cardsTel
+    }
+  };
+}
+
+function cloneSimState(S) {
+  return {
+    slots: S.slots.map(sl => sl ? { owner: sl.owner, awk: sl.awk, sh: sl.sh } : null),
+    coins: S.players ? S.players.map(p => p.coins) : S.coins.slice(),
+    score: S.players ? S.players.map(p => p.score) : S.score.slice(),
+    pool: S.pool,
+    no: S.players ? S.players.length : S.no,
+    target: S.target,
+    redActive: S.redActive,
+    maxShift: S.config ? S.config.maxShift : S.maxShift,
+    allowHI: S.config ? S.config.allowHI : S.allowHI
+  };
+}
+
+function slotVP(redActive, x) {
+  const vp = BASE_PTS[x];
+  return (redActive && vp === 1) ? 2 : vp;
+}
+
+function genOptsSim(S, me, D) {
+  const out = [];
+  const c = S.coins[me];
+  const legal = (X) => X >= 1 && X <= 6 && !(S.slots[X].owner === me && S.slots[X].awk);
+  if (legal(D)) out.push({ X: D, cost: 0, intu: false });
+  if (c >= 1) {
+    for (let X = 1; X <= 6; X++) {
+      if (X === D || Math.abs(X - D) > S.maxShift || !legal(X)) continue;
+      out.push({ X, cost: 1, intu: false });
+    }
+  }
+  if (S.allowHI && c >= 3 && S.slots[D].owner !== me && !S.slots[D].awk) {
+    out.push({ X: D, cost: 3, intu: true });
+  }
+  return out;
+}
+
+function genS4Sim(S, me, pushedX) {
+  const out = [{ type: 0, card: 0, copyCard: 0, tgt: 0 }];
+  for (let t = 1; t <= 6; t++) {
+    if (S.slots[t].owner === me && S.slots[t].awk) {
+      out.push({ type: 2, card: t, copyCard: 0, tgt: t });
+    }
+  }
+  const c = pushedX;
+  if (S.slots[c].owner !== me) return out;
+  if (c === 1) {
+    for (const sc of [2, 4, 5, 6]) {
+      if (S.slots[sc].owner < 0 || S.slots[sc].owner === me) continue;
+      if (sc === 2) {
+        if (S.pool > 0) {
+          for (let t = 1; t <= 6; t++) {
+            if (S.slots[t].owner === me && !S.slots[t].awk && !S.slots[t].sh) {
+              out.push({ type: 1, card: 1, copyCard: 2, tgt: t });
+            }
+          }
+        }
+      } else if (sc === 4) {
+        if (S.coins[me] < 5) out.push({ type: 1, card: 1, copyCard: 4, tgt: 0 });
+      } else if (sc === 5) {
+        for (let t = 1; t <= 6; t++) {
+          if (S.slots[t].owner >= 0 && S.slots[t].owner !== me && S.slots[t].awk) {
+            out.push({ type: 1, card: 1, copyCard: 5, tgt: t });
+          }
+        }
+      } else if (sc === 6) {
+        for (let t = 1; t <= 5; t++) {
+          if (S.slots[t].owner < 0) out.push({ type: 1, card: 1, copyCard: 6, tgt: t });
+        }
+      }
+    }
+  } else if (c === 2) {
+    if (S.pool > 0) {
+      for (let t = 1; t <= 6; t++) {
+        if (S.slots[t].owner === me && !S.slots[t].awk && !S.slots[t].sh) {
+          out.push({ type: 1, card: 2, copyCard: 0, tgt: t });
+        }
+      }
+    }
+  } else if (c === 3) {
+    for (let t = 1; t <= 6; t++) {
+      if (t !== 3 && S.slots[t].owner === me && !S.slots[t].awk) {
+        out.push({ type: 1, card: 3, copyCard: 0, tgt: t });
+      }
+    }
+  } else if (c === 4) {
+    if (S.coins[me] < 5) out.push({ type: 1, card: 4, copyCard: 0, tgt: 0 });
+  } else if (c === 5) {
+    for (let t = 1; t <= 6; t++) {
+      if (S.slots[t].owner >= 0 && S.slots[t].owner !== me && S.slots[t].awk) {
+        out.push({ type: 1, card: 5, copyCard: 0, tgt: t });
+      }
+    }
+  } else if (c === 6) {
+    for (let t = 1; t <= 5; t++) {
+      if (S.slots[t].owner < 0) out.push({ type: 1, card: 6, copyCard: 0, tgt: t });
+    }
+  }
+  return out;
+}
+
+function applyS3Sim(S, me, o) {
+  S.coins[me] -= o.cost;
+  const sl = S.slots[o.X];
+  if (sl.owner === me && !sl.awk) {
+    if (sl.sh) { sl.sh = false; S.pool++; S.coins[me] = Math.min(5, S.coins[me] + 1); }
+    sl.awk = true;
+    S.score[me] += slotVP(S.redActive, o.X);
+  } else {
+    if (sl.owner >= 0 && sl.owner !== me && !sl.awk && sl.sh) {
+      S.pool++;
+      S.coins[sl.owner] = Math.min(5, S.coins[sl.owner] + 1);
+    }
+    sl.owner = me; sl.awk = false; sl.sh = false;
+    if (o.intu) { sl.awk = true; S.score[me] += slotVP(S.redActive, o.X); }
+  }
+  if (!S.redActive && S.score[me] >= 7) S.redActive = true;
+  return S.score[me] >= S.target;
+}
+
+function applyS4Sim(S, me, a) {
+  if (a.type === 0) return false;
+  if (a.type === 2) {
+    S.slots[a.tgt] = { owner: -1, awk: false, sh: false };
+    return false;
+  }
+  const ec = (a.card === 1 && a.copyCard) ? a.copyCard : a.card;
+  if (ec === 2) {
+    S.pool--; S.slots[a.tgt].sh = true;
+  } else if (ec === 3) {
+    const sl = S.slots[a.tgt];
+    if (sl.sh) { sl.sh = false; S.pool++; S.coins[me] = Math.min(5, S.coins[me] + 1); }
+    sl.awk = true;
+    S.score[me] += slotVP(S.redActive, a.tgt);
+    if (!S.redActive && S.score[me] >= 7) S.redActive = true;
+    return S.score[me] >= S.target;
+  } else if (ec === 4) {
+    S.coins[me] = Math.min(5, S.coins[me] + 1);
+  } else if (ec === 5) {
+    const e = S.slots[a.tgt].owner;
+    if (S.coins[e] > 0) { S.coins[e]--; S.coins[me] = Math.min(5, S.coins[me] + 1); }
+    S.slots[a.tgt] = { owner: me, awk: false, sh: false };
+  } else if (ec === 6) {
+    S.slots[a.tgt] = { owner: me, awk: false, sh: false };
+  }
+  return false;
+}
+
+function bestGainSim(S, me, D) {
+  const ops = genOptsSim(S, me, D);
+  let best = 0;
+  for (let i = 0; i < ops.length; i++) {
+    const T = cloneSimState(S);
+    if (applyS3Sim(T, me, ops[i])) return 100;
+    let g = T.score[me] - S.score[me];
+    if (ops[i].X === 3 && T.slots[3].owner === me) {
+      let bt = 0;
+      for (let t = 1; t <= 6; t++) {
+        if (t !== 3 && T.slots[t].owner === me && !T.slots[t].awk) {
+          bt = Math.max(bt, slotVP(T.redActive, t));
+        }
+      }
+      g += bt;
+    }
+    if (S.score[me] + g >= S.target) return 100;
+    if (g > best) best = g;
+  }
+  return best;
+}
+
+function evalLeafSim(S, me, P) {
+  if (S.score[me] >= S.target) return 1e9;
+  let v = P.w_score * S.score[me];
+  if (P.nonLinearCoin) {
+    const cv = [0.0, 5.5, 9.7, 13.3, 15.7, 16.9];
+    v += cv[Math.min(5, S.coins[me])];
+  } else {
+    const coinVal = S.allowHI
+      ? (P.w_coin * S.coins[me])
+      : (P.w_coin * Math.min(S.coins[me], 2) + 0.65 * P.w_coin * Math.max(0, S.coins[me] - 2));
+    v += coinVal;
+  }
+  if (P.zeroCoinCliff && S.coins[me] === 0) v -= 2.8;
+  if (S.allowHI && S.coins[me] >= 3 && S.score[me] >= S.target - 3) v += P.w_ready;
+
+  for (let o = 0; o < S.no; o++) {
+    if (o === me) continue;
+    const dist = (o - me + S.no) % S.no;
+    const sm = (P.seatWeightedThreat && dist === 1) ? 1.35 : 1.0;
+    v -= sm * (P.w_opp * S.score[o] + P.w_ocoin * S.coins[o]);
+  }
+  for (let t = 1; t <= 6; t++) {
+    const s = S.slots[t];
+    if (s.owner < 0) continue;
+    const vp = slotVP(S.redActive, t);
+    if (s.owner === me) {
+      if (s.awk) {
+        v += P.antiStealVet ? (S.coins[me] > 0 ? -1.4 : -0.3) : P.w_awk;
+      } else {
+        v += P.w_basic * vp + (s.sh ? P.w_shield : 0.0);
+      }
+    } else {
+      const dist = (s.owner - me + S.no) % S.no;
+      const sm = (P.seatWeightedThreat && dist === 1) ? 1.35 : 1.0;
+      v -= sm * (s.awk ? P.w_eawk : (P.w_ebasic * vp - (s.sh ? 0.3 * P.w_shield : 0.0)));
+    }
+  }
+  let eg = 0, pw = 0;
+  for (let d = 1; d <= 6; d++) {
+    const g = bestGainSim(S, me, d);
+    if (g >= 100) pw++;
+    eg += Math.min(g, 5);
+  }
+  v += P.w_next * (eg / 6.0) + P.w_self * (pw / 6.0);
+
+  if (!P.seatWeightedThreat) {
+    let psafe = 1.0;
+    for (let o = 0; o < S.no; o++) {
+      if (o === me || S.score[o] < S.target - 5) continue;
+      let ow = 0;
+      for (let d = 1; d <= 6; d++) if (bestGainSim(S, o, d) >= 100) ow++;
+      psafe *= (1.0 - ow / 6.0);
+    }
+    v -= P.w_threat * (1.0 - psafe);
+  } else {
+    let psafe = 1.0, wt = 0.0;
+    for (let o = 0; o < S.no; o++) {
+      if (o === me || S.score[o] < S.target - 5) continue;
+      let ow = 0;
+      for (let d = 1; d <= 6; d++) if (bestGainSim(S, o, d) >= 100) ow++;
+      const pwin = ow / 6.0;
+      const dist = (o - me + S.no) % S.no;
+      const disc = (dist === 1) ? 1.0 : (dist === 2 ? 0.8 : 0.65);
+      psafe *= (1.0 - pwin * disc);
+      if (dist === 1) wt += pwin * 14.0;
+    }
+    v -= P.w_threat * (1.0 - psafe) + wt;
+  }
+  return v;
+}
+
+function chooseAIPlan(stateObj, me, D, personaId, deterministic = false) {
+  const S = cloneSimState(stateObj);
+  const P = PERSONAS[personaId] || PERSONAS.E_BASE;
+  const ops = genOptsSim(S, me, D);
+  const plans = [{ rest: true, o: null, a: null }];
+  for (const op of ops) {
+    const T = cloneSimState(S);
+    if (applyS3Sim(T, me, op)) {
+      return { plan: { rest: false, o: op, a: { type: 0, card: 0, copyCard: 0, tgt: 0 } }, score: 1e9, winNow: true };
+    }
+    const a4s = genS4Sim(T, me, op.X);
+    for (const a4 of a4s) plans.push({ rest: false, o: op, a: a4 });
+  }
+  const baseRestPen = (S.coins[me] >= 2 && S.score[me] < 6) ? -3.2 : (S.coins[me] >= 4 ? -4.5 : -0.8);
+  const restPen = baseRestPen * (P.restScale || 1.0);
+  let best = -1e18, bestPlan = plans[0];
+  for (const pl of plans) {
+    const U = cloneSimState(S);
+    let won = false;
+    if (pl.rest) U.coins[me] = Math.min(5, U.coins[me] + 2);
+    else {
+      won = applyS3Sim(U, me, pl.o);
+      if (!won) won = applyS4Sim(U, me, pl.a);
+    }
+    if (won) return { plan: pl, score: 1e9, winNow: true };
+    const jitter = deterministic ? 0 : ((Math.random() * 2 - 1) * P.noise);
+    const sc = evalLeafSim(U, me, P) + (pl.rest ? restPen : 0) + jitter;
+    if (sc > best) { best = sc; bestPlan = pl; }
+  }
+  return { plan: bestPlan, score: best, winNow: false };
+}
+
+function describePlan(pl, S) {
+  if (pl.rest) return '休整 +2 幣';
+  let txt = pl.o.intu ? `3幣直覺 #${pl.o.X}` : (pl.o.cost === 1 ? `1幣改命→#${pl.o.X}` : `0幣順推 #${pl.o.X}`);
+  if (!pl.a || pl.a.type === 0) return txt + '（階段4結束）';
+  if (pl.a.type === 2) return txt + ` ＋ 0幣撤回 #${pl.a.tgt}`;
+  if (pl.a.card === 1) {
+    const t = pl.a.tgt ? `→#${pl.a.tgt}` : '';
+    return txt + ` ＋ #1借#${pl.a.copyCard}${t}`;
+  }
+  const t = pl.a.tgt ? `→#${pl.a.tgt}` : '';
+  return txt + ` ＋ 發#${pl.a.card}${t}`;
+}
+
+// ============================================================================
+// REAL GAME MUTATION & TELEMETRY
+// ============================================================================
+function addLog(text, cls = '') {
+  G.logs.push({ text, cls });
+}
+
+function gainCoinReal(seat, amt, sourceKey) {
+  if (amt <= 0) return 0;
+  const p = G.players[seat];
+  const before = p.coins;
+  const raw = before + amt;
+  const capped = Math.min(5, raw);
+  const ov = raw - capped;
+  p.coins = capped;
+  if (sourceKey) G.tel.coinSources[sourceKey] += amt;
+  G.tel.coinSinks.overflowLost += ov;
+  if (capped > before) G.tel.dialTouches++;
+  return capped - before;
+}
+
+function transferCoinReal(fromSeat, toSeat) {
+  const pf = G.players[fromSeat], pt = G.players[toSeat];
+  if (pf.coins <= 0) {
+    G.tel.card5StealWhiff++;
+    return 0;
+  }
+  pf.coins--;
+  G.tel.dialTouches++;
+  G.tel.coinSources.card5Steal++;
+  if (pt.coins < 5) {
+    pt.coins++;
+    G.tel.dialTouches++;
+  } else {
+    G.tel.coinSinks.overflowLost++;
+  }
+  return 1;
+}
+
+function checkRedReal(seat, reason) {
+  if (G.redActive) return;
+  if (G.players[seat].score >= 7) {
+    G.redActive = true;
+    G.redTriggeredRound = G.round;
+    G.redTriggeredBy = seat;
+    const p = G.players[seat];
+    addLog(`[R${G.round}-T${G.tel.totalTurns}] 🚨【7 分紅線觸發！】P${seat+1} ${p.name} 率先跨過 7 分（${reason}）→ #3 與 #5 已貼上 +2 覆蓋片！`, 'red');
+  }
+}
+
+function finishGame(winnerSeat, byHI) {
+  G.winnerSeatId = winnerSeat;
+  G.phase = 'OVER';
+  G.endTime = Date.now();
+  G.tel.hiFinish = !!byHI;
+  if (G.turnStartScore <= 6) G.tel.suddenWinFrom6OrLess = true;
+  if (G.turnStartWasBehind) G.tel.finalTurnOvertake = true;
+  const gainThisTurn = G.players[winnerSeat].score - G.turnStartScore;
+  if (gainThisTurn >= 4) G.tel.burst4VPCount++;
+  const p = G.players[winnerSeat];
+  addLog(`🏆 遊戲結束！P${winnerSeat+1} ${p.name}（${PERSONAS[p.persona].short}）以 ${p.score} 分獲勝！`, 'win');
+  renderAll();
+}
+
+function startTurnRoll() {
+  if (G.phase !== 'ROLL') return;
+  const me = G.activeSeat;
+  const p = G.players[me];
+  G.tel.totalTurns++;
+  if (p.coins === 0) G.tel.zeroCoinTurns++;
+  G.turnStartScore = p.score;
+  let maxOther = 0;
+  for (let i = 0; i < G.players.length; i++) if (i !== me) maxOther = Math.max(maxOther, G.players[i].score);
+  G.turnStartWasBehind = p.score < maxOther;
+
+  G.die = Math.floor(Math.random() * 6) + 1;
+  G.lastPush = null;
+  s4SubMode = null;
+  advisorOpen = false;
+
+  if (G.config.allowHI && p.coins >= 3 && G.slots[G.die].owner >= 0 && G.slots[G.die].owner !== me && G.slots[G.die].awk) {
+    G.tel.hiBlockedByEnemyAwkCount++;
+  }
+
+  G.phase = 'CHOOSE_S2';
+  renderAll();
+
+  if (p.persona !== 'HUMAN') {
+    aiTimer = setTimeout(() => executeAITurn(), G.config.aiSpeed);
+  }
+}
+
+function executeRest() {
+  if (G.phase !== 'CHOOSE_S2') return;
+  const me = G.activeSeat;
+  const p = G.players[me];
+  G.tel.phase2Choices.rest_2coin++;
+  gainCoinReal(me, 2, 'rest');
+  addLog(`[R${G.round}-T${G.tel.totalTurns}] P${me+1} ${p.name}（骰 ${G.die}）：選擇休整 +2 幣（現 ${p.coins}/5 幣）。`, p.persona === 'HUMAN' ? 'human' : '');
+  advanceTurn();
+}
+
+function executePushS2(X, cost, intu) {
+  if (G.phase !== 'CHOOSE_S2') return;
+  const me = G.activeSeat;
+  const p = G.players[me];
+  p.coins -= cost;
+  if (cost > 0) G.tel.dialTouches++;
+  if (intu) {
+    G.tel.phase2Choices.heavyIntuition++;
+    G.tel.coinSinks.heavyIntuitionCost += 3;
+  } else if (cost === 1) {
+    G.tel.phase2Choices.shift_1c++;
+    G.tel.coinSinks.shiftCost += 1;
+  } else {
+    G.tel.phase2Choices.direct_0c++;
+  }
+
+  const sl = G.slots[X];
+  const ct = G.tel.cards[X];
+  let notes = [];
+  let scored = 0;
+  let methodTxt = intu ? '3幣直覺' : (cost === 1 ? '1幣改命' : '0幣順推');
+
+  if (sl.owner === me && !sl.awk) {
+    if (sl.sh) {
+      sl.sh = false; G.pool++;
+      G.tel.tokenStats.shieldRemovedOnAwk++;
+      gainCoinReal(me, 1, 'shieldPromote');
+      notes.push('🛡護航賞金+1幣');
+    }
+    sl.awk = true;
+    scored = slotVP(G.redActive, X);
+    p.score += scored;
+    ct.awakened++;
+    ct.pointsScored += scored;
+    checkRedReal(me, `#${X}升格`);
+  } else {
+    if (sl.owner >= 0 && sl.owner !== me) {
+      const vic = sl.owner;
+      if (sl.awk) {
+        G.tel.clashChoices.kickAwkCount++;
+      } else {
+        G.tel.clashChoices.kickBaseCount++;
+        if (sl.sh) {
+          G.pool++;
+          G.tel.tokenStats.shieldInsuranceByClash++;
+          gainCoinReal(vic, 1, 'shieldInsurance');
+          notes.push(`🛡破 P${vic+1} 盾賠+1幣`);
+        }
+      }
+    }
+    sl.owner = me; sl.awk = false; sl.sh = false;
+    ct.pushed++;
+    if (intu) {
+      sl.awk = true;
+      scored = slotVP(G.redActive, X);
+      p.score += scored;
+      ct.awakened++;
+      ct.pointsScored += scored;
+      checkRedReal(me, `#${X}直覺升格`);
+    }
+  }
+
+  G.lastPush = {
+    X, cost, intu, methodTxt, scored, notes,
+    prefix: `[R${G.round}-T${G.tel.totalTurns}] P${me+1} ${p.name}（骰 ${G.die}）：推#${X}(${methodTxt})`
+  };
+
+  if (p.score >= G.target) {
+    const noteStr = notes.length ? `（${notes.join('、')}）` : '';
+    addLog(`${G.lastPush.prefix}${noteStr}【+${scored}分→${p.score}分】🏆 獲勝！`, p.persona === 'HUMAN' ? 'human' : '');
+    finishGame(me, intu);
+    return;
+  }
+
+  G.phase = 'CHOOSE_S4';
+  s4SubMode = null;
+  s4PendingCard = null;
+  s4PendingCopy = 0;
+
+  const sim = cloneSimState(G);
+  const s4Opts = genS4Sim(sim, me, X);
+  if (s4Opts.length <= 1 && p.persona === 'HUMAN') {
+    executeS4({ type: 0, card: 0, copyCard: 0, tgt: 0 }, true);
+    return;
+  }
+  renderAll();
+}
+
+function executeS4(act, autoEmpty = false) {
+  if (G.phase !== 'CHOOSE_S4') return;
+  const me = G.activeSeat;
+  const p = G.players[me];
+  const lp = G.lastPush;
+  let s4Txt = '';
+  let scored4 = 0;
+
+  if (act.type === 0) {
+    G.tel.phase4CommandChoices.passTurn++;
+    s4Txt = autoEmpty ? '（階段4無可發絕活）' : '（跳過階段4）';
+  } else if (act.type === 2) {
+    G.tel.phase4CommandChoices.fallbackRetreat0Coin++;
+    G.tel.cards[act.tgt].tacticalRetreats++;
+    G.slots[act.tgt] = { owner: -1, awk: false, sh: false };
+    s4Txt = ` ＋ 撤回#${act.tgt}`;
+  } else if (act.type === 1) {
+    G.tel.phase4CommandChoices.freeSelfSkill++;
+    G.tel.cards[act.card].skillTriggered++;
+    const ec = (act.card === 1 && act.copyCard) ? act.copyCard : act.card;
+    if (act.card === 1) G.tel.mirrorBreakdown[act.copyCard]++;
+
+    if (ec === 2) {
+      G.pool--;
+      G.slots[act.tgt].sh = true;
+      G.tel.tokenStats.shieldApplied++;
+      s4Txt = act.card === 1 ? ` ＋ #1借#2→#${act.tgt}` : ` ＋ 發#2→#${act.tgt}`;
+    } else if (ec === 3) {
+      const sl = G.slots[act.tgt];
+      if (sl.sh) {
+        sl.sh = false; G.pool++;
+        G.tel.tokenStats.shieldRemovedOnAwk++;
+        gainCoinReal(me, 1, 'shieldPromote');
+        lp.notes.push('🛡護航賞金+1幣');
+      }
+      sl.awk = true;
+      scored4 = slotVP(G.redActive, act.tgt);
+      p.score += scored4;
+      G.tel.cards[act.tgt].awakened++;
+      G.tel.cards[act.tgt].pointsScored += scored4;
+      G.tel.cards[3].assistedAwakenings++;
+      G.tel.cards[3].assistedPoints += scored4;
+      checkRedReal(me, `#3召喚#${act.tgt}`);
+      s4Txt = ` ＋ 發#3→#${act.tgt}`;
+    } else if (ec === 4) {
+      const srcKey = act.card === 1 ? 'card1Mirror4' : (G.slots[4].awk ? 'card4AwkSupply' : 'card4Base');
+      gainCoinReal(me, 1, srcKey);
+      s4Txt = act.card === 1 ? ` ＋ #1借#4` : ` ＋ 發#4`;
+    } else if (ec === 5) {
+      const vic = G.slots[act.tgt].owner;
+      transferCoinReal(vic, me);
+      G.slots[act.tgt] = { owner: me, awk: false, sh: false };
+      G.tel.warpSeizeCount++;
+      G.tel.cards[act.tgt].warpSeizedCount++;
+      s4Txt = act.card === 1 ? ` ＋ #1借#5→#${act.tgt}` : ` ＋ 發#5→#${act.tgt}`;
+    } else if (ec === 6) {
+      G.slots[act.tgt] = { owner: me, awk: false, sh: false };
+      G.tel.cavalryAdvanceCount++;
+      G.tel.cards[act.tgt].cavalryPulledCount++;
+      s4Txt = act.card === 1 ? ` ＋ #1借#6→#${act.tgt}` : ` ＋ 發#6→#${act.tgt}`;
+    }
+  }
+
+  const totalGain = lp.scored + scored4;
+  const noteStr = lp.notes.length ? `（${lp.notes.join('、')}）` : '';
+  const scoreStr = totalGain > 0 ? `【+${totalGain}分→${p.score}分】` : '';
+  const winStr = p.score >= G.target ? ' 🏆 獲勝！' : '';
+  addLog(`${lp.prefix}${s4Txt}${noteStr}${scoreStr}${winStr}`, p.persona === 'HUMAN' ? 'human' : '');
+
+  if (p.score >= G.target) {
+    finishGame(me, false);
+    return;
+  }
+  if (totalGain >= 4) G.tel.burst4VPCount++;
+  advanceTurn();
+}
+
+function advanceTurn() {
+  G.turnIndex++;
+  G.activeSeat = G.turnIndex % G.players.length;
+  G.round = Math.floor(G.turnIndex / G.players.length) + 1;
+  G.phase = 'ROLL';
+  G.die = null;
+  G.lastPush = null;
+  s4SubMode = null;
+  advisorOpen = false;
+  renderAll();
+
+  if (G.players[G.activeSeat].persona !== 'HUMAN') {
+    aiTimer = setTimeout(() => startTurnRoll(), Math.max(120, Math.floor(G.config.aiSpeed * 0.6)));
+  }
+}
+
+function executeAITurn() {
+  if (!G || G.phase !== 'CHOOSE_S2') return;
+  const me = G.activeSeat;
+  const p = G.players[me];
+  const { plan } = chooseAIPlan(G, me, G.die, p.persona, false);
+  if (plan.rest) {
+    executeRest();
+    return;
+  }
+  executePushS2(plan.o.X, plan.o.cost, plan.o.intu);
+  if (G.phase === 'CHOOSE_S4') {
+    executeS4(plan.a, false);
+  }
+}
+
+// ============================================================================
+// TELEMETRY REPORT GENERATOR (Compatible with V14 format)
+// ============================================================================
+function buildTelemetryMarkdown() {
+  const c = G.config;
+  const ver = `V14_SELF_W${c.maxShift}_MIRROR_C2_2A1_B1${c.allowHI ? '' : '_NOHI'}`;
+  const np = G.players.length;
+  const durSec = Math.max(1, Math.round(((G.endTime || Date.now()) - G.startTime) / 1000));
+  const t = G.tel;
+  const cs = t.coinSources;
+  const outSum = cs.initial + cs.rest + cs.shieldInsurance + cs.shieldPromote + cs.card4Base + cs.card4AwkSupply + cs.card1Mirror4;
+  const sinkSum = t.coinSinks.shiftCost + t.coinSinks.heavyIntuitionCost + t.coinSinks.overflowLost;
+  const endCoins = G.players.reduce((a, p) => a + p.coins, 0);
+  const okBalance = (outSum - sinkSum === endCoins);
+
+  let totPush = 0, totAwk = 0, totPts = 0;
+  for (let i = 1; i <= 6; i++) {
+    totPush += t.cards[i].pushed + t.cards[i].cavalryPulledCount + t.cards[i].warpSeizedCount;
+    totAwk += t.cards[i].awakened;
+    totPts += t.cards[i].pointsScored;
+  }
+  const convRate = totPush ? (totAwk * 100 / totPush).toFixed(1) : '0.0';
+  const c3Share = totPts ? (t.cards[3].assistedPoints * 100 / totPts).toFixed(1) : '0.0';
+  const redOver = G.redTriggeredBy !== null && G.winnerSeatId !== null && G.redTriggeredBy !== G.winnerSeatId;
+  const redStr = G.redTriggeredBy !== null
+    ? `第 ${G.redTriggeredRound} 輪由 P${G.redTriggeredBy+1} ${G.players[G.redTriggeredBy].name} 觸發（${redOver ? '終局被反超' : '終局未反超'}）`
+    : '未觸發';
+
+  const lines = [
+    `# 《誰是賊王》${ver} 遙測數據戰報`,
+    `- **規則基準版本**：\`${ver}\`（純自擲單骰 / 改命射程:W${c.maxShift}(±1~${c.maxShift}) / 3幣直覺:${c.allowHI?'開':'關'} / #1 借刀 / 紅線:C2 / #2:2a1 / 覺醒遙控:關(B1)）`,
+    `- **對局參數**：${np}P ‧ 全空盤起手 ‧ 目標 10 分 ‧ 起始 2 幣 / 上限 5 幣`,
+    `- **總輪數與耗時**：${G.round} 輪（共 ${t.totalTurns} 動）‧ 耗時：${durSec} 秒 ‧ 平均撥盤：${(t.dialTouches / Math.max(1, t.totalTurns)).toFixed(2)} 次`,
+    `- **紅線紀錄**：${redStr}`,
+    `- **金幣守恆驗算**：公區產出 \`${outSum}\` − 消耗與溢額 \`${sinkSum}\` = \`${outSum - sinkSum}\` vs 終局結餘 \`${endCoins}\`（${okBalance ? '✅ 100% 閉合' : '⚠️ 異常'}）`,
+    ``,
+    `## 一、核心 KPI 摘要`,
+    `| 指標 | 數值 |`,
+    `| :--- | :--- |`,
+    `| 階段 2 指令分佈 | 順推 **${t.phase2Choices.direct_0c}** ／ 改命1幣 **${t.phase2Choices.shift_1c}** ／ 直覺 **${t.phase2Choices.heavyIntuition}** ／ 休整 **${t.phase2Choices.rest_2coin}** |`,
+    `| 擊退與 #1 借刀分佈 | 踢敵菜鳥 **${t.clashChoices.kickBaseCount}** ／ 踢敵老手 **${t.clashChoices.kickAwkCount}** ｜ 借刀：#2(${t.mirrorBreakdown[2]}) / #4(${t.mirrorBreakdown[4]}) / #5(${t.mirrorBreakdown[5]}) / #6(${t.mirrorBreakdown[6]}) |`,
+    `| 爆發與轉化率 | 單動≥4分 **${t.burst4VPCount} 次** ／ ≤6分驟死 **${t.suddenWinFrom6OrLess}** ／ 終回合逆轉 **${t.finalTurnOvertake}** ／ 轉化率 **${convRate}%** ／ #3助攻佔比 **${c3Share}%** |`,
+    `| 護盾與 #5 搶幣 | 掛盾 **${t.tokenStats.shieldApplied}**（升格卸盾 ${t.tokenStats.shieldRemovedOnAwk} / 賞金+${t.coinSources.shieldPromote}幣 / 破盾賠幣 ${t.tokenStats.shieldInsuranceByClash}）｜ #5 奪 **${t.coinSources.card5Steal} 幣**（撲空 ${t.card5StealWhiff}）｜ 0 幣回合 **${t.zeroCoinTurns}** |`,
+    `| 階段 4 選擇 | 發動本牌 **${t.phase4CommandChoices.freeSelfSkill}** ／ 0幣撤回 **${t.phase4CommandChoices.fallbackRetreat0Coin}** ／ 結束 **${t.phase4CommandChoices.passTurn}** |`,
+    ``,
+    `### 參戰玩家終局表現`,
+    `| 玩家 | 流派控制器 | 順位 | 最終得分 | 結算行動幣 | 終局狀態 |`,
+    `| :--- | :--- | :--- | :--- | :--- | :--- |`
+  ];
+  for (const p of G.players) {
+    lines.push(`| P${p.id+1} ${p.name} | ${p.persona} | Seat ${p.id+1} | ${p.score} 分 | ${p.coins}/5 幣 | ${G.winnerSeatId === p.id ? '🏆 獲勝' : '-'} |`);
+  }
+  lines.push('', '## 二、六卡漏斗', '| 卡牌 | 進駐 (增援/搶位) | 權能生效 | 覺醒次數 (轉化率) | 貢獻勝分 | 撤回 |', '| :--- | :--- | :--- | :--- | :--- | :--- |');
+  for (let i = 1; i <= 6; i++) {
+    const cd = t.cards[i];
+    const inTot = cd.pushed + cd.cavalryPulledCount + cd.warpSeizedCount;
+    const r = inTot ? (cd.awakened * 100 / inTot).toFixed(1) : '0.0';
+    const extra = i === 3 ? ` (助攻 +${cd.assistedPoints}分)` : '';
+    lines.push(`| #${i} ${ROLE_INFO[i].name} (基礎+${BASE_PTS[i]}分) | ${cd.pushed} (增援${cd.cavalryPulledCount}/搶位${cd.warpSeizedCount}) | ${cd.skillTriggered} | ${cd.awakened} (${r}%) | ${cd.pointsScored} 分${extra} | ${cd.tacticalRetreats} |`);
+  }
+  lines.push('', '## 三、完整時間軸日誌', '```text');
+  for (const l of G.logs) lines.push(l.text);
+  lines.push('```', '', '## 四、JSON 遙測', '```json');
+  const jsonObj = {
+    rulesVersion: ver,
+    mode: `${np}P`,
+    maxShift: c.maxShift,
+    allowHI: c.allowHI,
+    personas: G.players.map(p => p.persona),
+    totalRounds: G.round,
+    totalTurns: t.totalTurns,
+    winnerSeatId: G.winnerSeatId,
+    redTriggeredRound: G.redTriggeredRound,
+    redTriggeredBy: G.redTriggeredBy,
+    redTriggerOvertaken: redOver,
+    finalTurnOvertake: t.finalTurnOvertake,
+    zeroCoinTurns: t.zeroCoinTurns,
+    dialTouches: t.dialTouches,
+    burst4VPCount: t.burst4VPCount,
+    suddenWinFrom6OrLess: t.suddenWinFrom6OrLess,
+    hiFinish: t.hiFinish,
+    phase2Choices: t.phase2Choices,
+    clashChoices: t.clashChoices,
+    phase4CommandChoices: t.phase4CommandChoices,
+    mirrorBreakdown: t.mirrorBreakdown,
+    coinSources: t.coinSources,
+    coinSinks: t.coinSinks,
+    tokenStats: t.tokenStats,
+    cards: t.cards,
+    durationSec: durSec,
+    finalScores: G.players.map(p => p.score),
+    finalCoins: G.players.map(p => p.coins)
+  };
+  lines.push(JSON.stringify(jsonObj, null, 2), '```');
+  return lines.join('\n');
+}
+
+// ============================================================================
+// UI RENDERING & HUMAN INTERACTION
+// ============================================================================
+function renderAll() {
+  if (!G) return;
+  const np = G.players.length;
+  const me = G.activeSeat;
+  const p = G.players[me];
+  const isHumanTurn = (p.persona === 'HUMAN' && G.phase !== 'OVER');
+
+  document.getElementById('hdrRuleBadge').textContent = `W${G.config.maxShift} ±1~${G.config.maxShift} · ${G.config.allowHI ? '含3幣直覺' : '無直覺'}`;
+  document.getElementById('hdrRedBadge').style.display = G.redActive ? 'inline-block' : 'none';
+  document.getElementById('metaRound').textContent = `R${G.round}`;
+  document.getElementById('metaTurns').textContent = G.tel.totalTurns;
+  document.getElementById('metaShift').textContent = `±1~${G.config.maxShift}`;
+  document.getElementById('metaHI').textContent = G.config.allowHI ? '開' : '關';
+  document.getElementById('poolShieldTxt').textContent = G.pool;
+
+  const cs = G.tel.coinSources;
+  const outS = cs.initial + cs.rest + cs.shieldInsurance + cs.shieldPromote + cs.card4Base + cs.card4AwkSupply + cs.card1Mirror4;
+  const sinkS = G.tel.coinSinks.shiftCost + G.tel.coinSinks.heavyIntuitionCost + G.tel.coinSinks.overflowLost;
+  const curC = G.players.reduce((a, x) => a + x.coins, 0);
+  document.getElementById('coinCheckTxt').textContent = (outS - sinkS === curC) ? '金幣閉合 ✅' : '帳目異常 ⚠️';
+
+  const rb = document.getElementById('redBanner');
+  rb.classList.toggle('show', G.redActive);
+  if (G.redActive && G.redTriggeredBy !== null) {
+    document.getElementById('redTriggerInfo').textContent = `R${G.redTriggeredRound} · P${G.redTriggeredBy+1}`;
+  }
+
+  const ps = document.getElementById('playersStrip');
+  ps.className = `players-grid cols-${np}`;
+  ps.innerHTML = G.players.map((pl, idx) => {
+    const per = PERSONAS[pl.persona];
+    const activeCls = (G.phase !== 'OVER' && idx === me) ? 'active' : '';
+    const winCls = (G.winnerSeatId === idx) ? 'winner' : '';
+    const pct = Math.min(100, pl.score * 10);
+    return `
+      <div class="p-card ${activeCls} ${winCls}">
+        <div class="p-top">
+          <div class="p-name">
+            <span class="p-dot" style="background:${pl.color}"></span>
+            <span>P${idx+1} ${pl.name}</span>
+          </div>
+          <span class="p-tag ${per.tagClass}">${per.short}</span>
+        </div>
+        <div class="p-stats">
+          <span>🏆 ${pl.score} / 10</span>
+          <span style="color:#fbbf24;">🪙 ${pl.coins} / 5</span>
+        </div>
+        <div class="score-bar">
+          <div class="redline-tick"></div>
+          <div class="score-fill" style="width:${pct}%;background:${pl.color};"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const s2Map = {};
+  const s4Targets = {};
+  if (isHumanTurn && G.phase === 'CHOOSE_S2') {
+    const ops = genOptsSim(cloneSimState(G), me, G.die);
+    for (const op of ops) {
+      if (!op.intu) s2Map[op.X] = op;
+    }
+  } else if (isHumanTurn && G.phase === 'CHOOSE_S4') {
+    if (s4SubMode === 'TARGET_SELECT') {
+      const sim = cloneSimState(G);
+      const allS4 = genS4Sim(sim, me, G.lastPush.X);
+      for (const a of allS4) {
+        if (a.type === 1 && a.card === s4PendingCard && a.copyCard === s4PendingCopy && a.tgt > 0) {
+          s4Targets[a.tgt] = a;
+        }
+      }
+    } else if (s4SubMode === 'RETREAT_SELECT') {
+      for (let t = 1; t <= 6; t++) {
+        if (G.slots[t].owner === me && G.slots[t].awk) {
+          s4Targets[t] = { type: 2, card: t, copyCard: 0, tgt: t };
+        }
+      }
+    }
+  }
+
+  const bg = document.getElementById('boardGrid');
+  bg.innerHTML = [1, 2, 3, 4, 5, 6].map(i => {
+    const sl = G.slots[i];
+    const vp = slotVP(G.redActive, i);
+    const boosted = G.redActive && BASE_PTS[i] === 1;
+    const isDie = G.die === i;
+    let occHtml = `<div class="occupant empty">空位</div>`;
+    if (sl.owner >= 0) {
+      const op = G.players[sl.owner];
+      const cls = sl.awk ? 'vet' : 'rookie';
+      const icon = sl.awk ? '👑 老手' : '🕶 菜鳥';
+      const shHtml = sl.sh ? `<span class="shield-pill">🛡+1幣</span>` : '';
+      const bgStyle = sl.awk ? `background:${op.color};color:#fff;` : `color:${op.color};border-color:${op.color};`;
+      occHtml = `<div class="occupant ${cls}" style="${bgStyle}"><span>P${sl.owner+1} ${icon}</span>${shHtml}</div>`;
+    }
+
+    let extraCls = isDie ? 'die-match' : '';
+    let clickAttr = '';
+    let tagHtml = '';
+    if (s2Map[i]) {
+      const op = s2Map[i];
+      extraCls += ' selectable';
+      clickAttr = `onclick="executePushS2(${i}, ${op.cost}, false)"`;
+      const isProm = (sl.owner === me && !sl.awk);
+      const actWord = isProm ? `升格+${vp}分` : (sl.owner >= 0 ? '踢退進駐' : '進駐');
+      tagHtml = `<div class="slot-action-tag ${op.cost===1?'cost1':''}">${op.cost===0?'0幣順推':'1幣改命'}·${actWord}</div>`;
+    } else if (s4Targets[i]) {
+      const act = s4Targets[i];
+      extraCls += (s4SubMode === 'RETREAT_SELECT') ? ' selectable-retreat' : ' selectable-s4';
+      clickAttr = `onclick='executeS4(${JSON.stringify(act)})'`;
+      const lbl = (s4SubMode === 'RETREAT_SELECT') ? '點此 0幣撤回' : '點此指定目標';
+      tagHtml = `<div class="slot-action-tag s4">${lbl}</div>`;
+    }
+
+    return `
+      <div class="slot ${extraCls}" ${clickAttr}>
+        <div>
+          <div class="slot-head">
+            <span class="slot-num">#${i} ${ROLE_INFO[i].name}${isDie ? ' 🎯' : ''}</span>
+            <span class="slot-vp ${boosted ? 'boosted' : ''}">+${vp}分</span>
+          </div>
+          <div class="slot-role">${ROLE_INFO[i].skill}：${ROLE_INFO[i].desc}</div>
+        </div>
+        <div>
+          ${occHtml}
+          ${tagHtml}
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('turnOwnerTxt').textContent = `P${me+1} ${p.name}（${PERSONAS[p.persona].short}）`;
+  document.getElementById('dieFace').textContent = G.die ? G.die : '-';
+  document.getElementById('btnAdvisor').style.display = (isHumanTurn && G.phase === 'CHOOSE_S2') ? 'inline-block' : 'none';
+  if (!advisorOpen) document.getElementById('advisorBox').classList.remove('show');
+
+  const promptEl = document.getElementById('stagePrompt');
+  const btnsEl = document.getElementById('actionBtns');
+
+  if (G.phase === 'OVER') {
+    const wp = G.players[G.winnerSeatId];
+    promptEl.innerHTML = `🏆 <b>P${G.winnerSeatId+1} ${wp.name}（${PERSONAS[wp.persona].label}）</b> 已達 10 分獲勝！可點右上「📊 戰報」複製或下載完整數據。`;
+    btnsEl.innerHTML = `
+      <button class="primary" onclick="restartSameConfig()">🔄 原陣容再來一局</button>
+      <button class="success" onclick="openReport()">📊 查看與匯出戰報</button>
+      <button onclick="openSetup()">⚙️ 更換 AI 流派</button>`;
+  } else if (!isHumanTurn) {
+    promptEl.textContent = `🤖 P${me+1} ${p.name}（${PERSONAS[p.persona].label}）正在思考中...`;
+    btnsEl.innerHTML = `<button onclick="openSetup()">⚙️ 中途調整設定</button>`;
+  } else if (G.phase === 'ROLL') {
+    promptEl.textContent = `輪到你了！點擊「擲骰」開始本回合（目前 ${p.score} 分 / ${p.coins} 幣）。`;
+    btnsEl.innerHTML = `<button class="primary" onclick="startTurnRoll()">🎲 擲骰 (1d6)</button>`;
+  } else if (G.phase === 'CHOOSE_S2') {
+    const ops = genOptsSim(cloneSimState(G), me, G.die);
+    const hiOp = ops.find(o => o.intu);
+    promptEl.innerHTML = `你擲出 <b>${G.die} 點</b>。請直接點擊上方亮起格位（0 幣順推或 1 幣改命 ±1~${G.config.maxShift}），或從下方選擇休整${hiOp ? '／3 幣直覺' : ''}：`;
+    let bHtml = `<button class="gold" onclick="executeRest()">💤 休整 (+2 幣)</button>`;
+    if (hiOp) {
+      bHtml += `<button class="danger" onclick="executePushS2(${hiOp.X}, 3, true)">⚡ 3幣重金直覺 #${hiOp.X}（直接升格 +${slotVP(G.redActive, hiOp.X)}分）</button>`;
+    }
+    btnsEl.innerHTML = bHtml;
+    if (advisorOpen) renderAdvisor();
+  } else if (G.phase === 'CHOOSE_S4') {
+    renderS4Controls(me, promptEl, btnsEl);
+  }
+
+  const lb = document.getElementById('logBox');
+  lb.innerHTML = G.logs.map(l => `<div class="log-line ${l.cls}">${l.text}</div>`).join('');
+  lb.scrollTop = lb.scrollHeight;
+}
+
+function renderS4Controls(me, promptEl, btnsEl) {
+  const X = G.lastPush.X;
+  const sim = cloneSimState(G);
+  const allS4 = genS4Sim(sim, me, X);
+  const skillActs = allS4.filter(a => a.type === 1);
+  const retreatActs = allS4.filter(a => a.type === 2);
+
+  if (s4SubMode === 'TARGET_SELECT') {
+    const lbl = s4PendingCard === 1 ? `#1 借刀→#${s4PendingCopy}` : `#${s4PendingCard} ${ROLE_INFO[s4PendingCard].skill}`;
+    promptEl.innerHTML = `請點擊圖板上亮起橘框的格位，作為 <b>${lbl}</b> 的目標：`;
+    btnsEl.innerHTML = `<button onclick="s4SubMode=null;renderAll()">↩️ 返回重選</button>`;
+    return;
+  }
+  if (s4SubMode === 'RETREAT_SELECT') {
+    promptEl.innerHTML = `請點擊圖板上亮起紫框的<b>己方老手</b>，執行 0 幣戰術撤回：`;
+    btnsEl.innerHTML = `<button onclick="s4SubMode=null;renderAll()">↩️ 返回重選</button>`;
+    return;
+  }
+
+  promptEl.innerHTML = `階段 4（可選）：已推進 <b>#${X} ${ROLE_INFO[X].name}</b>，可選擇發動本格絕活、0 幣撤回任一己方老手，或結束回合：`;
+  let html = '';
+
+  if (X === 1) {
+    for (const sc of [2, 4, 5, 6]) {
+      const sub = skillActs.filter(a => a.copyCard === sc);
+      if (sub.length === 0) continue;
+      if (sc === 4) {
+        html += `<button class="gold" onclick='executeS4(${JSON.stringify(sub[0])})'>🗡️ #1 借 #4 洗錢 (+1幣)</button>`;
+      } else {
+        html += `<button class="primary" onclick="selectS4Target(1, ${sc})">🗡️ #1 借 #${sc} ${ROLE_INFO[sc].skill}（選目標）</button>`;
+      }
+    }
+  } else if (skillActs.length > 0) {
+    if (X === 4) {
+      html += `<button class="gold" onclick='executeS4(${JSON.stringify(skillActs[0])})'>💰 發動 #4 洗錢 (+1幣)</button>`;
+    } else {
+      html += `<button class="primary" onclick="selectS4Target(${X}, 0)">✨ 發動 #${X} ${ROLE_INFO[X].skill}（選目標）</button>`;
+    }
+  }
+
+  if (retreatActs.length > 0) {
+    html += `<button style="background:#581c87;border-color:#a855f7;" onclick="s4SubMode='RETREAT_SELECT';renderAll()">↩️ 0幣撤回己方老手</button>`;
+  }
+  html += `<button onclick='executeS4({type:0,card:0,copyCard:0,tgt:0})'>⏭️ 結束回合</button>`;
+  btnsEl.innerHTML = html;
+}
+
+function selectS4Target(card, copyCard) {
+  s4PendingCard = card;
+  s4PendingCopy = copyCard;
+  s4SubMode = 'TARGET_SELECT';
+  renderAll();
+}
+
+function toggleAdvisor() {
+  advisorOpen = !advisorOpen;
+  if (advisorOpen) renderAdvisor();
+  else document.getElementById('advisorBox').classList.remove('show');
+}
+
+function renderAdvisor() {
+  const box = document.getElementById('advisorBox');
+  if (!G || G.phase !== 'CHOOSE_S2') { box.classList.remove('show'); return; }
+  const me = G.activeSeat;
+  const rBase = chooseAIPlan(G, me, G.die, 'E_BASE', true);
+  const rCoin = chooseAIPlan(G, me, G.die, 'E_COIN', true);
+  const rApex = chooseAIPlan(G, me, G.die, 'E_APEX', true);
+  box.innerHTML = `
+    <div style="font-weight:800;margin-bottom:4px;">🧠 專家流派即時透視（針對目前骰點 ${G.die}）</div>
+    • <b>終極大師 (E_APEX)</b>：${describePlan(rApex.plan, G)}${rApex.winNow ? ' 🔥必殺' : ''}<br>
+    • <b>控幣蓄力 (E_COIN)</b>：${describePlan(rCoin.plan, G)}${rCoin.winNow ? ' 🔥必殺' : ''}<br>
+    • <b>平衡專家 (E_BASE)</b>：${describePlan(rBase.plan, G)}${rBase.winNow ? ' 🔥必殺' : ''}
+  `;
+  box.classList.add('show');
+}
+
+// ============================================================================
+// SETUP & REPORT MODALS
+// ============================================================================
+function openSetup() {
+  document.getElementById('cfgPlayers').value = String(cfg.numPlayers);
+  document.getElementById('cfgShift').value = String(cfg.maxShift);
+  document.getElementById('cfgHI').value = cfg.allowHI ? '1' : '0';
+  document.getElementById('cfgSpeed').value = String(cfg.aiSpeed);
+  renderSeatConfig();
+  document.getElementById('setupModal').classList.add('show');
+}
+function closeSetup() { document.getElementById('setupModal').classList.remove('show'); }
+
+function renderSeatConfig() {
+  const np = parseInt(document.getElementById('cfgPlayers').value, 10);
+  const list = document.getElementById('seatConfigList');
+  const keys = ['HUMAN', 'E_BASE', 'E_COIN', 'E_GRAND', 'E_APEX', 'E_RUSH', 'BALANCED'];
+  let html = '';
+  for (let i = 0; i < np; i++) {
+    const cur = cfg.seats[i] || 'E_BASE';
+    const opts = keys.map(k => `<option value="${k}" ${cur === k ? 'selected' : ''}>${PERSONAS[k].label}</option>`).join('');
+    html += `
+      <div class="seat-row">
+        <span style="color:${SEAT_DEFAULTS[i].color};">Seat ${i+1} ${SEAT_DEFAULTS[i].name}</span>
+        <select id="seatSel_${i}">${opts}</select>
+      </div>`;
+  }
+  list.innerHTML = html;
+}
+
+function applyPreset(kind) {
+  const np = parseInt(document.getElementById('cfgPlayers').value, 10);
+  const map = {
+    BASE:     ['HUMAN', 'E_BASE', 'E_BASE', 'E_BASE'],
+    COIN:     ['HUMAN', 'E_COIN', 'E_COIN', 'E_COIN'],
+    GRAND:    ['HUMAN', 'E_GRAND', 'E_GRAND', 'E_GRAND'],
+    APEX:     ['HUMAN', 'E_APEX', 'E_APEX', 'E_APEX'],
+    MIX:      ['HUMAN', 'E_BASE', 'E_COIN', 'E_APEX'],
+    BALANCED: ['HUMAN', 'BALANCED', 'BALANCED', 'BALANCED'],
+    SPECTATE: ['E_BASE', 'E_COIN', 'E_GRAND', 'E_APEX']
+  }[kind];
+  for (let i = 0; i < np; i++) {
+    const el = document.getElementById(`seatSel_${i}`);
+    if (el) el.value = map[i];
+  }
+}
+
+function startFromSetup() {
+  const np = parseInt(document.getElementById('cfgPlayers').value, 10);
+  cfg.numPlayers = np;
+  cfg.maxShift = parseInt(document.getElementById('cfgShift').value, 10);
+  cfg.allowHI = document.getElementById('cfgHI').value === '1';
+  cfg.aiSpeed = parseInt(document.getElementById('cfgSpeed').value, 10);
+  cfg.seats = [];
+  for (let i = 0; i < np; i++) {
+    cfg.seats.push(document.getElementById(`seatSel_${i}`).value);
+  }
+  closeSetup();
+  restartSameConfig();
+}
+
+function restartSameConfig() {
+  if (aiTimer) clearTimeout(aiTimer);
+  G = createInitialState(cfg);
+  const ver = `V14_SELF_W${cfg.maxShift}_MIRROR_C2_2A1_B1${cfg.allowHI?'':'_NOHI'}`;
+  addLog(`[R1-T0] 開局【${ver}】${cfg.numPlayers}P｜W${cfg.maxShift}(±1~${cfg.maxShift})｜3幣直覺:${cfg.allowHI?'開':'關'}｜#2A1護航賞金｜7分紅線`);
+  renderAll();
+  if (G.players[0].persona !== 'HUMAN') {
+    aiTimer = setTimeout(() => startTurnRoll(), 350);
+  }
+}
+
+function openReport() {
+  if (!G) return;
+  const md = buildTelemetryMarkdown();
+  document.getElementById('reportText').value = md;
+  const sum = document.getElementById('reportSummary');
+  const wp = G.winnerSeatId !== null ? `P${G.winnerSeatId+1} ${G.players[G.winnerSeatId].name} (${G.players[G.winnerSeatId].persona})` : '進行中';
+  sum.innerHTML = `
+    <div class="kpi-item">獲勝者：<b>${wp}</b></div>
+    <div class="kpi-item">輪次 / 總動：<b>${G.round} 輪 / ${G.tel.totalTurns} 動</b></div>
+    <div class="kpi-item">順 / 改 / 直 / 休：<b>${G.tel.phase2Choices.direct_0c} / ${G.tel.phase2Choices.shift_1c} / ${G.tel.phase2Choices.heavyIntuition} / ${G.tel.phase2Choices.rest_2coin}</b></div>
+    <div class="kpi-item">#3 助攻得分：<b>+${G.tel.cards[3].assistedPoints} 分</b></div>
+  `;
+  document.getElementById('reportModal').classList.add('show');
+}
+function closeReport() { document.getElementById('reportModal').classList.remove('show'); }
+
+function copyReport() {
+  const ta = document.getElementById('reportText');
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(() => alert('已複製完整戰報到剪貼簿！'));
+  } else {
+    document.execCommand('copy');
+    alert('已複製完整戰報到剪貼簿！');
+  }
+}
+
+function downloadReport() {
+  const md = buildTelemetryMarkdown();
+  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const fn = `V14_W${G.config.maxShift}_${G.players.length}P_${ts}.md`;
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fn;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Init
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  restartSameConfig();
+}
+</script>
+</body>
+</html>
