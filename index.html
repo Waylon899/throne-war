@@ -1,38 +1,93 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>誰是賊王 V14｜AI 專家流派試玩版</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>《盜亦有道：誰是頭號大盜》V14.3 試玩版</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel2: #273449;
-    --border: #334155;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --gold: #f59e0b;
-    --red: #ef4444;
-    --green: #10b981;
-    --p0: #3b82f6;
-    --p1: #10b981;
-    --p2: #a855f7;
-    --p3: #ef4444;
+    --bg: #f4f2ec;
+    --panel: #ffffff;
+    --ink: #1b1d22;
+    --muted: #5c6370;
+    --line: #d6d2c7;
+    --line-dark: #2a2e38;
+    --accent: #b91c1c;
+    --accent-soft: #fee2e2;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --intel: #1d4ed8;
+    --intel-soft: #dbeafe;
+    --gold: #b45309;
+    --gold-soft: #fef3c7;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    --radius: 12px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding-bottom: 24px;
+    color: var(--ink);
+    line-height: 1.45;
+    overflow-x: hidden;
   }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1.5px solid var(--line-dark);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 9px 14px;
+    min-height: 42px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    touch-action: manipulation;
+  }
+
+  button:hover:not(:disabled) { background: #f3f4f6; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.primary:hover:not(:disabled) { background: #333844; }
+  button.danger { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.danger:hover:not(:disabled) { background: #991b1b; }
+  button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  button.ok:hover:not(:disabled) { background: #166534; }
+  button.intel { background: var(--intel); color: #fff; border-color: var(--intel); }
+  button.intel:hover:not(:disabled) { background: #1e40af; }
+  button.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  button.gold:hover:not(:disabled) { background: #92400e; }
+  button.sm { padding: 5px 10px; min-height: 34px; font-size: 12px; }
+  button.active-toggle { background: var(--gold-soft); border-color: var(--gold); color: #78350f; }
+
+  /* Error Banner */
+  .error-banner {
+    display: none;
+    background: #991b1b;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 250;
+  }
+  .error-banner.show { display: block; }
+
+  /* Sticky Header */
   header {
-    background: #0b1120;
-    border-bottom: 1px solid var(--border);
+    background: #181a20;
+    color: #f9fafb;
     padding: 10px 14px;
     display: flex;
     flex-wrap: wrap;
@@ -41,1836 +96,3182 @@
     gap: 8px;
     position: sticky;
     top: 0;
-    z-index: 30;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
   }
+
   .brand {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-weight: 800;
-    font-size: 16px;
-    letter-spacing: 0.3px;
+    flex-wrap: wrap;
   }
-  .badge {
+
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: 0.4px;
+  }
+
+  .brand .ver {
     font-size: 11px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: #1e3a5f;
-    color: #7dd3fc;
-    border: 1px solid #0284c7;
-  }
-  .badge.red-on {
-    background: #7f1d1d;
-    color: #fecaca;
-    border-color: #ef4444;
-    animation: pulseRed 1.6s infinite;
-  }
-  @keyframes pulseRed {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
-    50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
-  }
-  .hdr-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  button {
-    font-family: inherit;
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--panel2);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 13px;
-    font-weight: 600;
-    transition: all 0.14s ease;
-  }
-  button:hover:not(:disabled) { filter: brightness(1.12); border-color: #64748b; }
-  button:active:not(:disabled) { transform: scale(0.97); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
-  button.gold { background: #b45309; border-color: #f59e0b; color: #fff; }
-  button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
-  button.success { background: #047857; border-color: #10b981; color: #fff; }
-
-  .container {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 12px;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  @media (min-width: 860px) {
-    .container { grid-template-columns: 1.55fr 1fr; align-items: start; }
-  }
-
-  .card-box {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-  }
-
-  /* Players Strip */
-  .players-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  @media (min-width: 600px) {
-    .players-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .players-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-  }
-  .p-card {
-    background: #162032;
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-    position: relative;
-    transition: border-color 0.2s, transform 0.15s;
-  }
-  .p-card.active {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 2px rgba(245,158,11,0.22);
-    background: #1c2940;
-  }
-  .p-card.winner {
-    border-color: #22c55e;
-    box-shadow: 0 0 12px rgba(34,197,94,0.35);
-  }
-  .p-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    margin-bottom: 4px;
-  }
-  .p-name {
-    font-weight: 800;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .p-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .p-tag {
-    font-size: 10px;
-    padding: 1px 5px;
-    border-radius: 5px;
-    background: #0f172a;
-    color: var(--muted);
-    border: 1px solid #334155;
-    white-space: nowrap;
-  }
-  .p-tag.human { color: #fde047; border-color: #ca8a04; background: #422006; }
-  .p-tag.apex { color: #fca5a5; border-color: #dc2626; background: #450a0a; }
-  .p-tag.coin { color: #fcd34d; border-color: #d97706; background: #451a03; }
-  .p-tag.grand { color: #c4b5fd; border-color: #7c3aed; background: #2e1065; }
-  .p-stats {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13px;
-    font-weight: 700;
-    margin-top: 4px;
-  }
-  .score-bar {
-    height: 6px;
-    background: #0f172a;
+    background: #303543;
+    color: #e5e7eb;
+    padding: 3px 9px;
     border-radius: 99px;
-    overflow: hidden;
-    margin-top: 6px;
-    position: relative;
-  }
-  .score-fill { height: 100%; transition: width 0.25s ease; }
-  .redline-tick {
-    position: absolute;
-    left: 70%;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: #ef4444;
-    z-index: 2;
+    font-weight: 700;
   }
 
-  /* Redline Banner */
-  .red-banner {
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #272b36;
+    color: #e5e7eb;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill.red-on {
+    background: #b91c1c;
+    color: #fff;
+    animation: pulseRed 1.8s infinite;
+  }
+
+  .pill.wild-on {
+    background: #92400e;
+    color: #fef3c7;
+  }
+
+  .pill.timer-pill {
+    background: #1f2937;
+    border: 1px solid #4b5563;
+    color: #fde68a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pill.timer-paused {
+    background: #7c2d12;
+    border-color: #f97316;
+    color: #ffedd5;
+  }
+
+  @keyframes pulseRed {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .header-actions button {
+    background: #2a2f3c;
+    color: #f3f4f6;
+    border-color: #444b5e;
+    padding: 6px 11px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .header-actions button:hover:not(:disabled) { background: #3b4254; }
+  .header-actions button.active-toggle {
+    background: #92400e;
+    border-color: #f59e0b;
+    color: #fef3c7;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #181a20;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Layout */
+  .app {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .app {
+      grid-template-columns: 1fr;
+      padding: 10px;
+      gap: 12px;
+    }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px;
+  }
+
+  .pause-notice {
     display: none;
-    background: linear-gradient(90deg, #7f1d1d, #991b1b);
-    border: 1px solid #f87171;
-    color: #fef2f2;
-    padding: 7px 12px;
-    border-radius: 9px;
-    font-size: 12.5px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid #f59e0b;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
     font-weight: 700;
     margin-bottom: 10px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
   }
-  .red-banner.show { display: flex; }
+  .pause-notice.show { display: block; }
 
-  /* 6-Slot Mansion Board (3x2: 1-2-3 / 4-5-6) */
-  .board-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
-  }
-  .slot {
-    background: #131c2e;
-    border: 2px solid #334155;
-    border-radius: 11px;
-    padding: 9px 8px;
-    min-height: 118px;
+  /* Turn Banner */
+  .turn-banner {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    transition: all 0.15s ease;
-    user-select: none;
+    gap: 10px;
+    margin-bottom: 12px;
+    border-left: 6px solid var(--ink);
   }
-  .slot.die-match {
-    box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45);
-  }
-  .slot.selectable {
-    cursor: pointer;
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 2px rgba(56,189,248,0.28);
-    background: #17253d;
-  }
-  .slot.selectable:hover { transform: translateY(-2px); filter: brightness(1.08); }
-  .slot.selectable-s4 {
-    cursor: pointer;
-    border-color: #f59e0b;
-    box-shadow: 0 0 0 2px rgba(245,158,11,0.34);
-    background: #272215;
-  }
-  .slot.selectable-retreat {
-    cursor: pointer;
-    border-color: #a855f7;
-    box-shadow: 0 0 0 2px rgba(168,85,247,0.34);
-  }
-  .slot-head {
+
+  .turn-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+  }
+
+  .turn-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    flex-wrap: wrap;
+  }
+
+  .step-track {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .step-chip {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #eceae3;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .step-chip.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .prompt-line {
+    font-size: 14px;
+    background: #f8f7f3;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-weight: 600;
+  }
+
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Board 2x3 */
+  .board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .board-head h2 { margin: 0; font-size: 15px; }
+
+  .board-legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot { display: inline-flex; align-items: center; gap: 4px; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid #333; }
+
+  .mansion-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 620px) {
+    .mansion-grid { gap: 8px; }
+  }
+
+  .room {
+    border: 2px solid #2a2e38;
+    border-radius: 12px;
+    background: #fff;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    position: relative;
+    min-height: 196px;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 620px) {
+    .room { padding: 7px; min-height: 172px; }
+  }
+
+  .room.clickable { cursor: pointer; }
+  .room.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12); }
+  .room.clickable:active { transform: scale(0.985); }
+
+  .room.hl-direct {
+    border-color: var(--ok);
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.24);
+    background: #f6fef9;
+  }
+
+  .room.hl-intel {
+    border-color: var(--intel);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.24);
+    background: #f5f9ff;
+  }
+
+  .room.hl-skill {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.28);
+    background: #fffbeb;
+  }
+
+  .room.hl-diag {
+    opacity: 0.6;
+    border-style: dashed;
+    border-color: #9ca3af;
+  }
+
+  .room.hl-blocked {
+    opacity: 0.68;
+    border-color: #dc2626;
+    border-style: dashed;
+  }
+
+  .room.has-dice { border-width: 2.5px; }
+
+  .room-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
     gap: 4px;
   }
-  .slot-num {
-    font-weight: 900;
-    font-size: 15px;
-    color: #e2e8f0;
+
+  .room-id-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
   }
-  .slot-vp {
+
+  .room-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 6px;
+    background: #1b1d22;
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .room-title { font-size: 13px; font-weight: 800; line-height: 1.2; }
+  .room-sub { font-size: 11px; color: var(--muted); }
+
+  .vp-badge {
     font-size: 11px;
     font-weight: 800;
     padding: 2px 6px;
     border-radius: 6px;
-    background: #0f172a;
-    color: #fbbf24;
-    border: 1px solid #475569;
+    border: 1.5px solid #2a2e38;
+    background: #f9fafb;
+    white-space: nowrap;
   }
-  .slot-vp.boosted {
-    background: #7f1d1d;
-    color: #fef08a;
-    border-color: #ef4444;
+
+  .vp-badge.red-boost {
+    background: #fee2e2;
+    border-color: #b91c1c;
+    color: #b91c1c;
   }
-  .slot-role {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin: 2px 0 6px;
-    line-height: 1.25;
-  }
-  .occupant {
-    border-radius: 8px;
-    padding: 6px 7px;
-    font-size: 12px;
+
+  .dice-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
     font-weight: 800;
+    background: #111827;
+    color: #fde68a;
+    padding: 3px 8px;
+    border-radius: 99px;
+    align-self: flex-start;
+  }
+
+  /* Treasure Strip */
+  .treasure-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    min-height: 36px;
+    padding: 4px 7px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1.5px solid transparent;
   }
-  .occupant.empty {
-    background: rgba(15,23,42,0.55);
-    border: 1px dashed #334155;
-    color: #64748b;
-    justify-content: center;
-    font-weight: 600;
-  }
-  .occupant.rookie {
-    border: 2px solid currentColor;
-    background: rgba(15,23,42,0.85);
-  }
-  .occupant.vet {
-    border: 3px double #fde047;
-    box-shadow: inset 0 0 10px rgba(250,204,21,0.22);
-  }
-  .shield-pill {
-    font-size: 11px;
-    background: #0c4a6e;
-    color: #bae6fd;
-    border: 1px solid #38bdf8;
-    padding: 1px 5px;
-    border-radius: 999px;
+
+  .t-0 { background: #eff6ff; border-color: #60a5fa; color: #1e3a8a; }
+  .t-1 { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+  .t-2 { background: #fdf2f8; border-color: #ec4899; color: #831843; }
+  .t-3 { background: #ecfdf5; border-color: #34d399; color: #065f46; }
+
+  .need-star {
+    font-size: 10px;
+    background: #1b1d22;
+    color: #fde047;
+    padding: 2px 6px;
+    border-radius: 99px;
     white-space: nowrap;
   }
-  .slot-action-tag {
-    margin-top: 6px;
+
+  .wild-hint {
+    font-size: 10px;
+    background: #eceae3;
+    color: #4b5563;
+    padding: 2px 6px;
+    border-radius: 99px;
+    white-space: nowrap;
+    border: 1px solid #d1d5db;
+  }
+
+  .wild-bar {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #78350f;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    padding: 4px 7px;
+  }
+
+  /* Occupant */
+  .occupant-slot {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .empty-slot {
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .minion-card {
+    border-radius: 9px;
+    padding: 7px 8px;
+    border: 2.5px solid #1b1d22;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .minion-card.rookie { background: #ffffff; color: #1b1d22; }
+  .minion-card.vet { background: #14171f; color: #ffffff; }
+
+  .minion-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .minion-gang {
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .state-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  .rookie .state-tag { background: #f3f4f6; color: #111827; border: 1px solid #9ca3af; }
+  .vet .state-tag { background: #facc15; color: #111827; }
+
+  .amulet-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    padding: 2px 6px;
+    align-self: flex-start;
+  }
+
+  .room-skill-hint {
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid #eceae3;
+    padding-top: 5px;
+    line-height: 1.3;
+  }
+
+  .room-action-tag {
     font-size: 11px;
     font-weight: 800;
     text-align: center;
-    padding: 3px 4px;
+    padding: 4px 6px;
     border-radius: 6px;
-    background: #0284c7;
-    color: #fff;
   }
-  .slot-action-tag.cost1 { background: #b45309; }
-  .slot-action-tag.s4 { background: #d97706; }
 
-  /* Control Dock */
-  .dock {
-    margin-top: 12px;
-    background: #141e31;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 11px;
-  }
-  .dock-head {
+  .tag-direct { background: var(--ok-soft); color: var(--ok); }
+  .tag-intel { background: var(--intel-soft); color: var(--intel); }
+  .tag-skill { background: var(--gold-soft); color: #92400e; }
+  .tag-diag { background: #f3f4f6; color: #6b7280; }
+  .tag-block { background: var(--accent-soft); color: var(--accent); }
+
+  /* Sidebar */
+  .side-col {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 12px;
   }
-  .die-box {
-    display: inline-flex;
+
+  .players-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .player-box {
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 11px;
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .player-box.active-turn {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(27, 29, 34, 0.12);
+  }
+
+  .player-box.winner-box {
+    border-color: var(--gold);
+    background: #fffdf5;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+  }
+
+  .p-head {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .p-name {
     font-weight: 800;
     font-size: 14px;
-  }
-  .die-face {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background: #f8fafc;
-    color: #0f172a;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 900;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
-  }
-  .stage-prompt {
-    font-size: 13px;
-    color: #e2e8f0;
-    line-height: 1.45;
-    margin-bottom: 9px;
-  }
-  .btn-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .advisor-box {
-    margin-top: 9px;
-    padding: 9px 10px;
-    border-radius: 8px;
-    background: #172554;
-    border: 1px solid #3b82f6;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: #dbeafe;
-    display: none;
-  }
-  .advisor-box.show { display: block; }
-
-  /* Right Column: Info & Log */
-  .meta-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 8px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-  .meta-bar b { color: var(--text); }
-  .log-box {
-    height: 360px;
-    overflow-y: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11.8px;
-    line-height: 1.55;
-    background: #0b1120;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    color: #cbd5e1;
-  }
-  .log-line { margin-bottom: 3px; }
-  .log-line.red { color: #fca5a5; font-weight: 700; }
-  .log-line.win { color: #86efac; font-weight: 800; }
-  .log-line.human { color: #fde047; }
-
-  .persona-legend {
-    margin-top: 10px;
-    font-size: 11.5px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .persona-legend b { color: #e2e8f0; }
-
-  /* Modal */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(2,6,23,0.78);
-    display: none;
     align-items: center;
-    justify-content: center;
-    padding: 12px;
-    z-index: 60;
+    gap: 5px;
+    flex-wrap: wrap;
   }
-  .modal-bg.show { display: flex; }
-  .modal {
-    background: var(--panel);
-    border: 1px solid #475569;
-    border-radius: 14px;
-    width: 100%;
-    max-width: 560px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 16px;
-  }
-  .modal h2 { margin: 0 0 12px; font-size: 17px; }
-  .form-group { margin-bottom: 11px; }
-  .form-group label {
-    display: block;
-    font-size: 12.5px;
+
+  .p-type {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: #f3f4f6;
+    color: var(--muted);
     font-weight: 700;
-    color: #cbd5e1;
+  }
+
+  .edit-name-btn {
+    padding: 2px 7px;
+    min-height: 26px;
+    font-size: 11px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #f8f7f3;
+    color: var(--muted);
+  }
+  .edit-name-btn:hover { background: #eceae3; color: var(--ink); }
+
+  .p-stats {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .vp-track {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+
+  .vp-pip {
+    height: 16px;
+    border-radius: 3px;
+    background: #eceae3;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-weight: 700;
+  }
+
+  .vp-pip.red-mark { border: 1.5px solid #dc2626; }
+  .vp-pip.filled { background: #1b1d22; color: #fff; }
+  .vp-pip.filled.red-mark { background: #b91c1c; color: #fff; }
+
+  .loot-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    font-size: 11px;
     margin-bottom: 5px;
   }
-  select, textarea {
-    width: 100%;
-    background: #0f172a;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
-    font-family: inherit;
-  }
-  .seat-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 7px;
-  }
-  .seat-row {
-    display: grid;
-    grid-template-columns: 95px 1fr;
-    align-items: center;
-    gap: 8px;
-    background: #131d31;
-    padding: 6px 8px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    font-size: 12.5px;
+
+  .loot-chip {
+    padding: 2px 6px;
+    border-radius: 6px;
     font-weight: 700;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
   }
-  .preset-row {
+
+  .loot-chip.has-some { border-width: 1.5px; }
+
+  .contract-box {
+    background: #f8f7f3;
+    border: 1.5px solid #d6d2c7;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .contract-box.done { background: #dcfce7; border-color: #15803d; }
+
+  .contract-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+  }
+
+  .contract-reqs {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 5px;
   }
-  .preset-row button { font-size: 11.5px; padding: 5px 8px; }
-  .kpi-grid {
+
+  .req-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    border: 1px solid #9ca3af;
+    background: #fff;
+  }
+
+  .req-pill.met {
+    background: #15803d;
+    color: #fff;
+    border-color: #15803d;
+  }
+
+  /* Log */
+  .log-panel h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .log-list {
+    max-height: 260px;
+    overflow-y: auto;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 4px;
+  }
+
+  .log-item {
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #f8f7f3;
+    border-left: 3px solid #9ca3af;
+    word-break: break-word;
+  }
+
+  .log-item.round-hdr { background: #1b1d22; color: #fff; border-left-color: #facc15; font-weight: 700; }
+  .log-item.redline { background: #fee2e2; border-left-color: #b91c1c; color: #991b1b; font-weight: 700; }
+  .log-item.win { background: #fef3c7; border-left-color: #d97706; color: #78350f; font-weight: 800; font-size: 13px; }
+
+  /* Winner Banner */
+  .winner-banner {
+    background: linear-gradient(135deg, #1b1d22, #2d3140);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 2px solid #f59e0b;
+    display: none;
+  }
+
+  .winner-banner.show { display: block; }
+  .winner-banner h2 { margin: 0 0 6px 0; color: #fde047; font-size: 18px; }
+  .winner-banner p { margin: 4px 0; font-size: 13px; color: #e5e7eb; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 18, 24, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal.modal-sm {
+    max-width: 420px;
+  }
+
+  .modal h2 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 5px; }
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  select, input[type="text"] {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line-dark);
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .seat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-    font-size: 12.5px;
+    gap: 8px;
   }
-  .kpi-item {
-    background: #0f172a;
-    border: 1px solid var(--border);
+
+  @media (max-width: 520px) {
+    .seat-grid { grid-template-columns: 1fr; }
+  }
+
+  .seat-card {
+    border: 1.5px solid var(--line);
     border-radius: 8px;
-    padding: 7px 9px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .seat-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .seat-name-input {
+    width: 100%;
+    border-color: var(--line);
+    background: #faf9f5;
+  }
+  .seat-name-input:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: #fff;
+  }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .ref-table th, .ref-table td {
+    border: 1px solid var(--line);
+    padding: 6px 8px;
+    text-align: left;
+  }
+
+  .ref-table th { background: #1b1d22; color: #fff; }
+
+  .contract-grid-12 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 560px) {
+    .contract-grid-12 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .c12-card {
+    border: 1.5px solid var(--line-dark);
+    border-radius: 8px;
+    padding: 7px;
+    font-size: 12px;
+    background: #faf9f5;
+  }
+
+  .c12-card .cid { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .c12-card .cname { font-weight: 800; margin-bottom: 3px; }
+
+  .note-box {
+    background: #f8f7f3;
+    border-left: 4px solid var(--ink);
+    padding: 8px 10px;
+    font-size: 12px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+  }
+
+  .export-textarea {
+    width: 100%;
+    height: 260px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    padding: 10px;
+    border: 1.5px solid var(--line-dark);
+    border-radius: 8px;
+    resize: vertical;
+  }
+
+  .copy-feedback {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ok);
+    margin-right: auto;
+    align-self: center;
   }
 </style>
 </head>
 <body>
 
+<!-- Global Error Banner -->
+<div class="error-banner" id="errorBanner"></div>
+
+<!-- Sticky Top Bar -->
 <header>
   <div class="brand">
-    <span>🎲 誰是賊王 V14</span>
-    <span class="badge" id="hdrRuleBadge">W2 ±1~2 · #2A1</span>
-    <span class="badge red-on" id="hdrRedBadge" style="display:none;">🚨 7分紅線</span>
+    <h1>《盜亦有道：誰是頭號大盜》</h1>
+    <span class="ver" id="headerModeTag">V14.3 試玩版</span>
   </div>
-  <div class="hdr-btns">
-    <button onclick="openSetup()">⚙️ 對局與 AI 流派</button>
-    <button onclick="openReport()" id="btnReport">📊 戰報</button>
-    <button class="primary" onclick="restartSameConfig()">🔄 再開一局</button>
+  <div class="status-pills" id="statusPills"></div>
+  <div class="header-actions">
+    <button data-action="open-setup">⚙️ 開新局</button>
+    <button id="btnUndo" data-action="undo" disabled>↩️ 悔棋</button>
+    <button id="btnPauseTimer" data-action="toggle-pause">⏸️ 暫停計時</button>
+    <button id="btnPeekAI" data-action="toggle-peek" style="display:none;">👁️ 偷看AI委託</button>
+    <button data-action="open-ref">📖 規則速查</button>
+    <button data-action="export-md">📥 匯出戰報</button>
   </div>
 </header>
 
-<div class="container">
-  <!-- Left Main Board -->
+<!-- Main Layout -->
+<div class="app">
+  <!-- Left: Board & Turn Controls -->
   <div>
-    <div id="playersStrip" class="players-grid"></div>
+    <div class="pause-notice" id="pauseNotice">⏸️ 計時已暫停（AI 與盤面操作已鎖定），請點擊上方「▶️ 繼續計時」恢復遊戲。</div>
+    <div class="winner-banner" id="winnerBanner"></div>
 
-    <div id="redBanner" class="red-banner">
-      <span>🚨 7 分紅線啟動！#3 與 #5 已覆蓋為 +2 分，全場升格一律 +2 分</span>
-      <span id="redTriggerInfo"></span>
+    <div class="card turn-banner" id="turnBanner">
+      <div class="turn-top">
+        <div class="turn-who" id="turnWho">初始化中...</div>
+        <div class="step-track" id="stepTrack"></div>
+      </div>
+      <div class="prompt-line" id="promptLine">準備就緒</div>
+      <div class="action-bar" id="actionBar"></div>
     </div>
 
-    <div class="card-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12.5px;color:var(--muted);">
-        <span>🏛️ 豪宅潛入圖板（#1–#3 上排 / #4–#6 下排）</span>
-        <span>公區護盾：<b id="poolShieldTxt" style="color:#7dd3fc;">6</b> / 6</span>
-      </div>
-      <div id="boardGrid" class="board-grid"></div>
-
-      <!-- Action Dock -->
-      <div class="dock">
-        <div class="dock-head">
-          <div class="die-box">
-            <span id="turnOwnerTxt">P1 回合</span>
-            <span class="die-face" id="dieFace">-</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button id="btnAdvisor" onclick="toggleAdvisor()" style="font-size:12px;padding:5px 9px;">🧠 E_APEX 軍師建議</button>
-          </div>
+    <div class="card">
+      <div class="board-head">
+        <h2 id="boardTitle">豪宅 2×3 平面圖（十字買情報）</h2>
+        <div class="board-legend">
+          <span class="legend-dot"><span class="swatch" style="background:#dcfce7;border-color:#15803d"></span>0幣隨便派</span>
+          <span class="legend-dot"><span class="swatch" style="background:#dbeafe;border-color:#1d4ed8"></span>-1幣十字買情報</span>
+          <span class="legend-dot"><span class="swatch" style="background:#fef3c7;border-color:#b45309"></span>絕活／撤回目標</span>
+          <span class="legend-dot"><span class="swatch" style="background:#14171f"></span>黑底＝老手</span>
         </div>
-        <div id="stagePrompt" class="stage-prompt">點擊下方「擲骰」開始回合。</div>
-        <div id="actionBtns" class="btn-row"></div>
-        <div id="advisorBox" class="advisor-box"></div>
       </div>
+      <div class="mansion-grid" id="mansionGrid"></div>
     </div>
   </div>
 
-  <!-- Right Telemetry & Log -->
-  <div class="card-box">
-    <div class="meta-bar">
-      <span>輪次：<b id="metaRound">R1</b></span>
-      <span>總動：<b id="metaTurns">0</b></span>
-      <span>射程：<b id="metaShift">±1~2</b></span>
-      <span>3幣直覺：<b id="metaHI">開</b></span>
-      <span>護航賞金：<b>#2A1</b></span>
+  <!-- Right: Players & Log -->
+  <div class="side-col">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:14px;">各幫派狀態</strong>
+        <span style="font-size:11px;color:var(--muted);" id="modeSummaryTag"></span>
+      </div>
+      <div class="players-list" id="playersList"></div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <span style="font-size:13px;font-weight:800;">📜 實時對局紀錄</span>
-      <span style="font-size:11px;color:var(--muted);" id="coinCheckTxt">金幣閉合 ✅</span>
-    </div>
-    <div id="logBox" class="log-box"></div>
 
-    <div class="persona-legend">
-      <div style="font-weight:800;color:#e2e8f0;margin-bottom:3px;">🤖 內建 AI 流派說明</div>
-      • <b>平衡專家 (E_BASE)</b>：原 V14 網頁版標準專家，攻守與控幣均衡。<br>
-      • <b>控幣蓄力 (E_COIN)</b>：4P 混戰霸主，高持幣、善休整、重視 3 幣直覺與改命彈性。<br>
-      • <b>進階精算 (E_GRAND)</b>：2P 循環霸主，強化下家威脅加權、避 0 幣斷崖與主動撤回防偷。<br>
-      • <b>終極大師 (E_APEX)</b>：合體 E_COIN 經濟＋E_GRAND 威脅與撤回，2P/4P 雙料最強。<br>
-      • <b>極速搶分 (E_RUSH)</b>：高侵略衝分派，較少休整、容易掉 0 幣。<br>
-      • <b>均衡新手 (BALANCED)</b>：一般中階陪練，適合輕鬆測試手感。
+    <div class="card log-panel">
+      <h3>
+        <span>即時戰報紀錄</span>
+        <span style="font-size:11px;font-weight:600;color:var(--muted);" id="logCount">0 則</span>
+      </h3>
+      <div class="log-list" id="logList"></div>
     </div>
   </div>
 </div>
 
+<!-- Toast -->
+<div class="toast" id="toastBox"></div>
+
 <!-- Setup Modal -->
-<div class="modal-bg" id="setupModal">
+<div class="modal-backdrop" id="setupModal">
   <div class="modal">
-    <h2>⚙️ 對局規則與 AI 專家流派設定</h2>
+    <h2>
+      <span>⚙️ 開新局與變體設定</span>
+      <button class="sm" data-close-modal="setupModal">✕ 關閉</button>
+    </h2>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <div class="form-group">
-        <label>遊玩人數</label>
-        <select id="cfgPlayers" onchange="renderSeatConfig()">
-          <option value="2">2P 雙人對決</option>
-          <option value="3">3P 三人鼎立</option>
-          <option value="4" selected>4P 四人混戰</option>
+    <div class="form-group">
+      <label for="cfgPlayers">遊玩人數</label>
+      <div class="form-row">
+        <select id="cfgPlayers">
+          <option value="4" selected>4 位老大（標準局）</option>
+          <option value="3">3 位老大</option>
+          <option value="2">2 位老大（單挑局）</option>
         </select>
-      </div>
-      <div class="form-group">
-        <label>1 幣改命射程</label>
-        <select id="cfgShift">
-          <option value="1">W1（±1 格）</option>
-          <option value="2" selected>W2（±1～2 格｜V14標準）</option>
-          <option value="3">W3（±1～3 格｜流暢版）</option>
-        </select>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <div class="form-group">
-        <label>3 幣重金直覺</label>
-        <select id="cfgHI">
-          <option value="1" selected>開啟（V14 標準）</option>
-          <option value="0">關閉（瘦身版｜建議搭 W2）</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>AI 行動速度</label>
-        <select id="cfgSpeed">
-          <option value="120">極速 (0.12s)</option>
-          <option value="520" selected>標準 (0.52s)</option>
-          <option value="1050">慢速觀察 (1.05s)</option>
-        </select>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="cfgAutoRoll"> 人類回合自動擲骰
+        </label>
       </div>
     </div>
 
     <div class="form-group">
-      <label>快速套用 AI 陣容預設（保留人類於 P1 或自選）</label>
-      <div class="preset-row">
-        <button onclick="applyPreset('BASE')">原版平衡專家</button>
-        <button class="gold" onclick="applyPreset('COIN')">4P 霸主·控幣</button>
-        <button style="background:#4c1d95;border-color:#8b5cf6;" onclick="applyPreset('GRAND')">2P 霸主·精算</button>
-        <button class="danger" onclick="applyPreset('APEX')">終極魔王 E_APEX</button>
-        <button class="primary" onclick="applyPreset('MIX')">三流派混戰</button>
-        <button class="success" onclick="applyPreset('BALANCED')">均衡新手場</button>
-        <button onclick="applyPreset('SPECTATE')">純 AI 觀戰</button>
+      <label>各幫派控制者與老大名字（留空則顯示預設幫派名）</label>
+      <div class="seat-grid" id="seatConfigGrid"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="cfgLayout">附錄一：2×3 豪宅平面圖排列</label>
+      <select id="cfgLayout" style="width:100%;">
+        <option value="fixed" selected>固定 2×3（上排 1-2-3 ／ 下排 4-5-6）</option>
+        <option value="random">附錄一：開局隨機洗牌 2×3 平面圖</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="cfgMode">遊戲模式（純 V14.3 ／ 雙條件 ／ 純寶物）</label>
+      <select id="cfgMode" style="width:100%;">
+        <option value="pure_v143" selected>★ 推薦｜純 V14.3 基本規則（10 戰利品＋7 分紅線）</option>
+        <option value="sc_3100_r7">雙條件｜附錄二：12 張【3+1 核心委託】＋10 戰利品（保留紅線 7）</option>
+        <option value="sc_2210_nr">雙條件｜附錄二：12 張【2+2+1 雙核委託】＋10 戰利品（無紅線）</option>
+        <option value="sc_2210_r7">雙條件｜附錄二：12 張【2+2+1 雙核委託】＋10 戰利品（保留紅線 7）</option>
+        <option value="pure_loot_3100">純寶物｜12 張【3+1 核心委託】（無計分、開局 4 類保底各 1）</option>
+        <option value="pure_loot_2210">純寶物｜12 張【2+2+1 雙核委託】（無計分、開局 4 類保底各 1）</option>
+        <option value="pure_loot_2111">純寶物｜4 張【2+1+1+1 均衡委託】（無計分、開局 4 類保底各 1）</option>
+      </select>
+      <div id="wildToggleWrap" style="display:none;margin-top:8px;padding:8px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;">
+        <label style="display:flex;align-items:center;gap:7px;margin:0;font-weight:700;cursor:pointer;font-size:12px;color:#78350f;">
+          <input type="checkbox" id="cfgWild">
+          ♻️ 黑市折抵（任意 2 件多餘寶物自動抵 1 件任意目標）
+        </label>
       </div>
     </div>
 
     <div class="form-group">
-      <label>各順位控制器與流派（可自由混搭）</label>
-      <div id="seatConfigList" class="seat-grid"></div>
+      <label for="cfgSpeed">AI 行動節奏</label>
+      <select id="cfgSpeed">
+        <option value="650">慢速觀察（0.65 秒/步）</option>
+        <option value="320" selected>標準節奏（0.32 秒/步）</option>
+        <option value="90">快速測試（0.09 秒/步）</option>
+      </select>
     </div>
 
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-      <button onclick="closeSetup()">取消</button>
-      <button class="primary" onclick="startFromSetup()">🚀 套用並開始新局</button>
+      <button data-close-modal="setupModal">取消</button>
+      <button class="primary" data-action="start-setup">🎲 開始新局</button>
     </div>
   </div>
 </div>
 
-<!-- Report Modal -->
-<div class="modal-bg" id="reportModal">
-  <div class="modal">
-    <h2>📊 對局遙測戰報（Markdown + JSON）</h2>
-    <div id="reportSummary" class="kpi-grid"></div>
+<!-- Rename Boss Modal (Zero window.prompt) -->
+<div class="modal-backdrop" id="renameModal">
+  <div class="modal modal-sm">
+    <h2>
+      <span id="renameModalTitle">✏️ 修改老大名字</span>
+      <button class="sm" data-close-modal="renameModal">✕ 關閉</button>
+    </h2>
     <div class="form-group">
-      <label>完整戰報（與 V14 遙測格式相容，可直接貼回分析）</label>
-      <textarea id="reportText" rows="13" readonly></textarea>
+      <label for="renameInput">老大名字（留空則只顯示幫派名）</label>
+      <input type="text" id="renameInput" maxlength="16" style="width:100%;" placeholder="例如：阿明">
     </div>
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-      <div style="display:flex;gap:6px;">
-        <button class="primary" onclick="copyReport()">📋 複製戰報</button>
-        <button class="success" onclick="downloadReport()">💾 下載 .md 檔</button>
-      </div>
-      <button onclick="closeReport()">關閉</button>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button data-close-modal="renameModal">取消</button>
+      <button class="primary" data-action="confirm-rename">儲存名字</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reference Modal -->
+<div class="modal-backdrop" id="refModal">
+  <div class="modal">
+    <h2>
+      <span>📖 V14.3 規則速查與委託單一覽</span>
+      <button class="sm" data-close-modal="refModal">✕ 關閉</button>
+    </h2>
+    <div class="note-box">
+      <strong>核心回合</strong>：擲骰定起點 → 四選一（<code>0幣 隨便派</code> ／ <code>-1幣 十字買情報</code> ／ <code>-3幣 打通關</code> ／ <code>+2幣 避風頭</code>）→ 潛入結算（踢敵接位／自家菜鳥升格）→ 三選一（<code>發絕活</code> ／ <code>見好就收撤老手</code> ／ <code>直接結束</code>）。<br>
+      <strong>重要限制</strong>：自家老手點不可進；點內有任何老手或自家菜鳥時不可【打通關】；經費上限 5；全桌護身符 6 枚（菜鳥被踢或升格時歸還公會並領 +1 經費）。
+    </div>
+    <table class="ref-table">
+      <thead>
+        <tr><th>手下</th><th>潛入點</th><th>升格分</th><th>絕活效果</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>#1 臥底</strong></td><td>後門廚房</td><td>+2</td><td><strong>【借刀】</strong>借用場上 1 名敵方 #2/#4/#5/#6 的絕活一次</td></tr>
+        <tr><td><strong>#2 保鏢</strong></td><td>正門玄關</td><td>+2</td><td><strong>【護衛】</strong>從公會免費領 1 枚護身符給自家無盾菜鳥（可給自己）</td></tr>
+        <tr><td><strong>#3 鎖匠</strong></td><td>書房保險室</td><td>+1 (紅線+2)</td><td><strong>【開鎖】</strong>替自家另一菜鳥當場升格老手（依該房算分並取該房寶物）</td></tr>
+        <tr><td><strong>#4 扒手</strong></td><td>宴會廳側門</td><td>+2</td><td><strong>【扒包】</strong>偷賓客取得 +1 活動經費（上限 5）</td></tr>
+        <tr><td><strong>#5 搶匪</strong></td><td>酒窖暗道</td><td>+1 (紅線+2)</td><td><strong>【黑吃黑】</strong>搶 1 名敵方老手 1 幣並趕出，派自家同號菜鳥接位（不能再發絕活）</td></tr>
+        <tr><td><strong>#6 帶路人</strong></td><td>員工通道</td><td>+2</td><td><strong>【領路】</strong>帶自家 #1–#5 任一菜鳥直接進對應空點（不能再發絕活）</td></tr>
+      </tbody>
+    </table>
+
+    <strong style="font-size:14px;" id="refContractTitle">委託單一覽</strong>
+    <div style="font-size:12px;color:var(--muted);margin:3px 0 6px 0;" id="refContractDesc"></div>
+    <div class="contract-grid-12" id="refContractGrid"></div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <h2>
+      <span>📥 戰報 Markdown</span>
+      <button class="sm" data-close-modal="exportModal">✕ 關閉</button>
+    </h2>
+    <textarea class="export-textarea" id="exportText" readonly></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <span class="copy-feedback" id="copyFeedback"></span>
+      <button data-action="copy-export">📋 複製戰報</button>
+      <button class="primary" data-action="download-export">💾 下載 .md 檔</button>
     </div>
   </div>
 </div>
 
 <script>
-// ============================================================================
-// CORE ENGINE — V14_SELF_MIRROR_C2_2A1_B1 + Multi-Persona Expert AI
-// ============================================================================
-const BASE_PTS = [0, 2, 2, 1, 2, 1, 2];
-const ROLE_INFO = {
-  1: { name: '打手', skill: '借刀', desc: '複製敵方 #2/#4/#5/#6 絕活' },
-  2: { name: '保鏢', skill: '護航', desc: '替己方無盾菜鳥掛盾（卸盾+1幣）' },
-  3: { name: '鎖匠', skill: '開鎖', desc: '讓另1名己方菜鳥直接升格得分' },
-  4: { name: '會計', skill: '洗錢', desc: '立即從公區獲得 +1 行動幣' },
-  5: { name: '搶匪', skill: '黑吃黑', desc: '踢敵老手＋偷1幣＋進駐菜鳥' },
-  6: { name: '帶路人', skill: '潛入', desc: '增援1名菜鳥進 #1～#5 空位' }
-};
+(function () {
+  'use strict';
 
-const SEAT_DEFAULTS = [
-  { name: '藍影老大', color: '#3b82f6' },
-  { name: '翠綠遊俠', color: '#10b981' },
-  { name: '紫晶霸主', color: '#a855f7' },
-  { name: '赤焰領主', color: '#ef4444' }
-];
-
-const PERSONAS = {
-  HUMAN: {
-    id: 'HUMAN', label: '👤 真人玩家', short: 'HUMAN', tagClass: 'human'
-  },
-  E_BASE: {
-    id: 'E_BASE', label: '平衡專家 (E_BASE·原版)', short: 'E_BASE', tagClass: '',
-    w_score:10.0, w_opp:1.5, w_coin:3.2, w_ocoin:0.45, w_ready:8.5,
-    w_basic:2.1, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
-    w_next:2.6, w_self:16.0, w_threat:48.0, noise:0.15, restScale:1.0,
-    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
-  },
-  E_COIN: {
-    id: 'E_COIN', label: '控幣蓄力 (E_COIN·4P霸主)', short: 'E_COIN', tagClass: 'coin',
-    w_score:10.0, w_opp:1.5, w_coin:5.0, w_ocoin:0.9, w_ready:12.5,
-    w_basic:1.8, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
-    w_next:2.6, w_self:16.0, w_threat:48.0, noise:0.15, restScale:0.45,
-    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
-  },
-  E_GRAND: {
-    id: 'E_GRAND', label: '進階精算 (E_GRAND·2P霸主)', short: 'E_GRAND', tagClass: 'grand',
-    w_score:10.5, w_opp:1.8, w_coin:3.4, w_ocoin:0.9, w_ready:8.5,
-    w_basic:2.2, w_ebasic:1.5, w_shield:2.6, w_awk:0.0, w_eawk:0.2,
-    w_next:3.0, w_self:18.0, w_threat:58.0, noise:0.15, restScale:0.55,
-    seatWeightedThreat:true, zeroCoinCliff:true, antiStealVet:true, nonLinearCoin:true
-  },
-  E_APEX: {
-    id: 'E_APEX', label: '終極大師 (E_APEX·雙料最強)', short: 'E_APEX', tagClass: 'apex',
-    w_score:10.0, w_opp:1.5, w_coin:5.0, w_ocoin:1.0, w_ready:12.5,
-    w_basic:1.9, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
-    w_next:2.6, w_self:16.0, w_threat:58.0, noise:0.15, restScale:0.45,
-    seatWeightedThreat:true, zeroCoinCliff:false, antiStealVet:true, nonLinearCoin:false
-  },
-  E_RUSH: {
-    id: 'E_RUSH', label: '極速搶分 (E_RUSH·侵略派)', short: 'E_RUSH', tagClass: '',
-    w_score:15.0, w_opp:1.5, w_coin:2.4, w_ocoin:0.45, w_ready:8.5,
-    w_basic:2.4, w_ebasic:1.1, w_shield:2.4, w_awk:0.3, w_eawk:0.3,
-    w_next:4.2, w_self:24.0, w_threat:22.0, noise:0.15, restScale:1.0,
-    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
-  },
-  BALANCED: {
-    id: 'BALANCED', label: '均衡新手 (BALANCED)', short: 'BAL', tagClass: '',
-    w_score:10.0, w_opp:1.5, w_coin:1.2, w_ocoin:0.45, w_ready:3.0,
-    w_basic:1.6, w_ebasic:1.1, w_shield:1.7, w_awk:0.3, w_eawk:0.3,
-    w_next:2.6, w_self:7.0, w_threat:30.0, noise:1.2, restScale:1.0,
-    seatWeightedThreat:false, zeroCoinCliff:false, antiStealVet:false, nonLinearCoin:false
+  // ==================== 0. ERROR GUARD & SAFE STORAGE ====================
+  function showError(msg) {
+    var eb = document.getElementById('errorBanner');
+    if (eb) {
+      eb.textContent = '⚠️ 執行發生例外：' + msg;
+      eb.classList.add('show');
+    }
   }
-};
 
-let cfg = {
-  numPlayers: 4,
-  maxShift: 2,
-  allowHI: true,
-  aiSpeed: 520,
-  seats: ['HUMAN', 'E_BASE', 'E_COIN', 'E_APEX']
-};
+  window.addEventListener('error', function (ev) {
+    showError(ev && ev.message ? ev.message : '未知腳本錯誤');
+  });
 
-let G = null;
-let aiTimer = null;
-let advisorOpen = false;
-let s4SubMode = null;
-let s4PendingCard = null;
-let s4PendingCopy = 0;
+  window.addEventListener('unhandledrejection', function (ev) {
+    var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : '非同步錯誤';
+    showError(reason);
+  });
 
-function createInitialState(config) {
-  const np = config.numPlayers;
-  const slots = [null];
-  for (let i = 1; i <= 6; i++) slots.push({ owner: -1, awk: false, sh: false });
-  const players = [];
-  for (let i = 0; i < np; i++) {
-    const pid = config.seats[i] || 'E_BASE';
-    players.push({
-      id: i,
-      name: pid === 'HUMAN' ? '你' : SEAT_DEFAULTS[i].name,
-      color: SEAT_DEFAULTS[i].color,
-      persona: pid,
-      score: 0,
-      coins: 2
-    });
+  var MEM_STORE = {};
+
+  function safeLoad(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (raw !== null) return JSON.parse(raw);
+    } catch (e) {}
+    if (Object.prototype.hasOwnProperty.call(MEM_STORE, key)) {
+      return MEM_STORE[key];
+    }
+    return fallback;
   }
-  const cardsTel = {};
-  for (let i = 1; i <= 6; i++) {
-    cardsTel[i] = {
-      pushed:0, cavalryPulledCount:0, warpSeizedCount:0, skillTriggered:0,
-      awakened:0, pointsScored:0, assistedAwakenings:0, assistedPoints:0, tacticalRetreats:0
+
+  function safeSave(key, val) {
+    MEM_STORE[key] = val;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  function rollD6() {
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var buf = new Uint8Array(1);
+        var val = 255;
+        do {
+          window.crypto.getRandomValues(buf);
+          val = buf[0];
+        } while (val >= 252);
+        return (val % 6) + 1;
+      }
+    } catch (e) {}
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
+  // ==================== 1. CONSTANTS & METADATA ====================
+  var STORAGE_KEY_NAMES = 'dyyd_v143_boss_names_v2';
+
+  var GANGS = [
+    { id: 0, name: '黑貓幫', icon: '🐱', color: '#1f2937' },
+    { id: 1, name: '禮帽幫', icon: '🎩', color: '#1d4ed8' },
+    { id: 2, name: '眼鏡幫', icon: '👓', color: '#047857' },
+    { id: 3, name: '鬍鬚幫', icon: '🧔', color: '#b91c1c' }
+  ];
+
+  var ROOMS_META = {
+    1: { id: 1, place: '後門廚房', role: '臥底', skill: '借刀', baseVP: 2, desc: '借敵方在場 #2/#4/#5/#6 絕活一次' },
+    2: { id: 2, place: '正門玄關', role: '保鏢', skill: '護衛', baseVP: 2, desc: '領 1 護身符交給自家無盾菜鳥' },
+    3: { id: 3, place: '書房保險室', role: '鎖匠', skill: '開鎖', baseVP: 1, desc: '替自家另一菜鳥直接升格老手' },
+    4: { id: 4, place: '宴會廳側門', role: '扒手', skill: '扒包', baseVP: 2, desc: '偷賓客取得 +1 活動經費' },
+    5: { id: 5, place: '酒窖暗道', role: '搶匪', skill: '黑吃黑', baseVP: 1, desc: '搶敵方老手 1 幣並趕出接位' },
+    6: { id: 6, place: '員工通道', role: '帶路人', skill: '領路', baseVP: 2, desc: '帶 #1–#5 任一自家菜鳥進空點' }
+  };
+
+  var TREASURES = [
+    { id: 0, name: '寶石', icon: '💎', cls: 't-0' },
+    { id: 1, name: '名畫', icon: '🖼️', cls: 't-1' },
+    { id: 2, name: '皇冠', icon: '👑', cls: 't-2' },
+    { id: 3, name: '古董', icon: '🏺', cls: 't-3' }
+  ];
+
+  function isPureLootMode(mode) {
+    return mode === 'pure_loot_3100' || mode === 'pure_loot_2210' || mode === 'pure_loot_2111';
+  }
+
+  function usesContractsMode(mode) {
+    return mode !== 'pure_v143';
+  }
+
+  function getModeLabel(mode, useWild) {
+    var wTag = useWild ? '（2換1黑市開）' : '（嚴格無黑市）';
+    if (mode === 'pure_loot_3100') return '純寶物｜12張【3+1 核心委託】' + wTag;
+    if (mode === 'pure_loot_2210') return '純寶物｜12張【2+2+1 雙核委託】' + wTag;
+    if (mode === 'pure_loot_2111') return '純寶物｜4張【2+1+1+1 均衡委託】' + wTag;
+    if (mode === 'sc_3100_r7') return '雙條件｜12張【3+1 核心委託】＋紅線7' + (useWild ? '＋2換1' : '');
+    if (mode === 'sc_2210_nr') return '雙條件｜12張【2+2+1 雙核委託】無紅線' + (useWild ? '＋2換1' : '');
+    if (mode === 'sc_2210_r7') return '雙條件｜12張【2+2+1 雙核委託】＋紅線7' + (useWild ? '＋2換1' : '');
+    return '純 V14.3 基本規則（10戰利品＋紅線7）';
+  }
+
+  function buildContracts(mode) {
+    var list = [];
+    if (mode === 'pure_loot_3100' || mode === 'sc_3100_r7') {
+      var idx = 1;
+      for (var a = 0; a < 4; a++) {
+        for (var b = 0; b < 4; b++) {
+          if (a === b) continue;
+          var req = [0, 0, 0, 0];
+          req[a] = 3;
+          req[b] = 1;
+          list.push({
+            idx: idx - 1,
+            code: 'C' + String(idx).padStart(2, '0'),
+            title: TREASURES[a].name + '主單・副' + TREASURES[b].name,
+            req: req,
+            tot: 4
+          });
+          idx++;
+        }
+      }
+    } else if (mode === 'pure_loot_2210' || mode === 'sc_2210_nr' || mode === 'sc_2210_r7') {
+      var idx2 = 1;
+      for (var z = 0; z < 4; z++) {
+        for (var o = 0; o < 4; o++) {
+          if (z === o) continue;
+          var req2 = [2, 2, 2, 2];
+          req2[z] = 0;
+          req2[o] = 1;
+          var mains = [0, 1, 2, 3].filter(function (t) { return req2[t] === 2; }).map(function (t) { return TREASURES[t].name; }).join('＋');
+          list.push({
+            idx: idx2 - 1,
+            code: 'D' + String(idx2).padStart(2, '0'),
+            title: mains + '雙核',
+            req: req2,
+            tot: 5
+          });
+          idx2++;
+        }
+      }
+    } else if (mode === 'pure_loot_2111') {
+      for (var k = 0; k < 4; k++) {
+        var req3 = [1, 1, 1, 1];
+        req3[k] = 2;
+        list.push({
+          idx: k,
+          code: 'E' + String(k + 1).padStart(2, '0'),
+          title: TREASURES[k].name + '核心・均衡',
+          req: req3,
+          tot: 5
+        });
+      }
+    }
+    return list;
+  }
+
+  // ==================== 2. STATE & TIMER ====================
+  var G = null;
+  var UNDO_STACK = [];
+  var AI_TIMER = null;
+  var TOAST_TIMER = null;
+  var CLOCK_INTERVAL = null;
+  var PEEK_AI = false;
+  var LAST_EXPORT_NAME = 'report.md';
+
+  var savedNames = safeLoad(STORAGE_KEY_NAMES, ['', '', '', '']);
+  if (!Array.isArray(savedNames) || savedNames.length !== 4) {
+    savedNames = ['', '', '', ''];
+  }
+
+  var UI_CFG = {
+    nPlayers: 4,
+    seats: ['human', 'pro', 'pro', 'pro'],
+    names: savedNames.map(function (s) { return typeof s === 'string' ? s.trim().slice(0, 16) : ''; }),
+    layout: 'fixed',
+    mode: 'pure_v143',
+    useWild: false,
+    speed: 320,
+    autoRoll: false
+  };
+
+  var UI_STATE = {
+    step4Mode: null,
+    borrowSkill: null,
+    hiddenContracts: {},
+    renamePid: null
+  };
+
+  function clearAITimer() {
+    if (AI_TIMER !== null) {
+      clearTimeout(AI_TIMER);
+      AI_TIMER = null;
+    }
+  }
+
+  function stopClock() {
+    if (CLOCK_INTERVAL !== null) {
+      clearInterval(CLOCK_INTERVAL);
+      CLOCK_INTERVAL = null;
+    }
+  }
+
+  function flushTimeDelta() {
+    if (!G || G.phase === 'OVER' || G.paused || !G.lastTickAt) return;
+    var now = Date.now();
+    var delta = Math.max(0, now - G.lastTickAt);
+    G.lastTickAt = now;
+    G.elapsedMs += delta;
+    var cur = G.players[G.turnIdx];
+    if (cur) cur.thinkMs += delta;
+  }
+
+  function startClock() {
+    stopClock();
+    if (G && !G.paused && G.phase !== 'OVER') {
+      G.lastTickAt = Date.now();
+    }
+    CLOCK_INTERVAL = setInterval(function () {
+      if (!G || G.phase === 'OVER' || G.paused) return;
+      flushTimeDelta();
+      updateTimerPillOnly();
+    }, 1000);
+  }
+
+  function formatMMSS(ms) {
+    var s = Math.max(0, Math.floor((ms || 0) / 1000));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return h > 0 ? (h + ':' + pad(m) + ':' + pad(r)) : (pad(m) + ':' + pad(r));
+  }
+
+  function formatDurationText(ms) {
+    var s = Math.max(0, Math.floor((ms || 0) / 1000));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    if (h > 0) return h + '小時' + String(m).padStart(2, '0') + '分' + String(r).padStart(2, '0') + '秒';
+    return String(m).padStart(2, '0') + '分' + String(r).padStart(2, '0') + '秒';
+  }
+
+  function updateTimerPillOnly() {
+    var el = document.getElementById('timerPill');
+    if (el && G) {
+      el.textContent = (G.paused ? '⏸️ ' : '⏱️ ') + formatMMSS(G.elapsedMs);
+    }
+  }
+
+  function getPlayerLabel(p) {
+    var custom = (p.customName || '').trim();
+    return custom ? (p.gang.name + '（' + custom + '）') : p.gang.name;
+  }
+
+  function getPlayerIconLabel(p) {
+    return p.gang.icon + ' ' + getPlayerLabel(p);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function showToast(msg) {
+    var box = document.getElementById('toastBox');
+    if (!box) return;
+    box.textContent = msg;
+    box.classList.add('show');
+    if (TOAST_TIMER !== null) clearTimeout(TOAST_TIMER);
+    TOAST_TIMER = setTimeout(function () {
+      box.classList.remove('show');
+    }, 2200);
+  }
+
+  function addLog(text, cls) {
+    G.logs.unshift({ text: text, cls: cls || '' });
+    G.mdLogs.push(text);
+  }
+
+  // ==================== 3. CORE RULES HELPERS ====================
+  function isRook(posOf, r1, r2) {
+    if (r1 === r2) return false;
+    var p1 = posOf[r1], p2 = posOf[r2];
+    return (Math.floor(p1 / 3) === Math.floor(p2 / 3)) || ((p1 % 3) === (p2 % 3));
+  }
+
+  function roomVP(state, rm) {
+    var base = ROOMS_META[rm].baseVP;
+    return (state.useRed && state.redActive && base === 1) ? 2 : base;
+  }
+
+  function calcMiss(req, have) {
+    var m = 0;
+    for (var t = 0; t < 4; t++) {
+      if (have[t] < req[t]) m += (req[t] - have[t]);
+    }
+    return m;
+  }
+
+  function calcExcess(req, have) {
+    var ex = 0;
+    for (var t = 0; t < 4; t++) {
+      if (have[t] > req[t]) ex += (have[t] - req[t]);
+    }
+    return ex;
+  }
+
+  function calcEffMiss(req, have, useWild) {
+    var miss = calcMiss(req, have);
+    if (!useWild) return miss;
+    var wildAvail = Math.floor(calcExcess(req, have) / 2);
+    return Math.max(0, miss - wildAvail);
+  }
+
+  function checkWinState(state, pid) {
+    var p = state.players[pid];
+    var vpW = state.useVP && p.score >= state.target;
+    var conW = false;
+    var conWild = false;
+    if (state.useContracts && p.contract) {
+      var directMiss = calcMiss(p.contract.req, p.have);
+      if (directMiss === 0) {
+        conW = true;
+      } else if (state.useWild && calcEffMiss(p.contract.req, p.have, true) === 0) {
+        conW = true;
+        conWild = true;
+      }
+    }
+    if (vpW && conW) return 'BOTH';
+    if (conW) return conWild ? 'CON_WILD' : 'CON';
+    if (vpW) return 'VP';
+    return null;
+  }
+
+  function drawTreasureReal(state) {
+    if (state.deck.length === 0) {
+      var refill = [];
+      for (var t = 0; t < 4; t++) {
+        for (var k = 0; k < 4; k++) refill.push(t);
+      }
+      state.deck = shuffle(refill);
+    }
+    return state.deck.pop();
+  }
+
+  function getLegalStep2Options(state, pid, D) {
+    var p = state.players[pid];
+    var ops = [];
+    var canNormal = function (rm) {
+      return !(state.slots[rm].owner === pid && state.slots[rm].awk);
     };
-  }
-  return {
-    config: JSON.parse(JSON.stringify(config)),
-    slots,
-    players,
-    pool: 6,
-    target: 10,
-    redActive: false,
-    redTriggeredRound: null,
-    redTriggeredBy: null,
-    turnIndex: 0,
-    round: 1,
-    activeSeat: 0,
-    phase: 'ROLL',
-    die: null,
-    lastPush: null,
-    winnerSeatId: null,
-    startTime: Date.now(),
-    endTime: null,
-    logs: [],
-    turnStartScore: 0,
-    turnStartWasBehind: false,
-    tel: {
-      totalTurns: 0,
-      zeroCoinTurns: 0,
-      dialTouches: 0,
-      burst4VPCount: 0,
-      suddenWinFrom6OrLess: false,
-      finalTurnOvertake: false,
-      hiFinish: false,
-      hiBlockedByEnemyAwkCount: 0,
-      cavalryAdvanceCount: 0,
-      warpSeizeCount: 0,
-      card5StealWhiff: 0,
-      phase2Choices: { direct_0c:0, shift_1c:0, heavyIntuition:0, rest_2coin:0 },
-      clashChoices: { kickBaseCount:0, kickAwkCount:0 },
-      phase4CommandChoices: { freeSelfSkill:0, freeAllySkill:0, fallbackRetreat0Coin:0, passTurn:0 },
-      mirrorBreakdown: { 2:0, 4:0, 5:0, 6:0 },
-      coinSources: {
-        initial: np * 2, rest:0, shieldInsurance:0, shieldPromote:0,
-        card4Base:0, card4AwkSupply:0, card1Mirror4:0, card5Steal:0
-      },
-      coinSinks: { shiftCost:0, heavyIntuitionCost:0, overflowLost:0 },
-      tokenStats: { shieldApplied:0, shieldRemovedOnAwk:0, shieldInsuranceByClash:0 },
-      cards: cardsTel
+
+    if (canNormal(D)) ops.push({ X: D, cost: 0, intu: false });
+    if (p.coins >= 1) {
+      for (var X = 1; X <= 6; X++) {
+        if (X !== D && isRook(state.posOf, D, X) && canNormal(X)) {
+          ops.push({ X: X, cost: 1, intu: false });
+        }
+      }
     }
-  };
-}
-
-function cloneSimState(S) {
-  return {
-    slots: S.slots.map(sl => sl ? { owner: sl.owner, awk: sl.awk, sh: sl.sh } : null),
-    coins: S.players ? S.players.map(p => p.coins) : S.coins.slice(),
-    score: S.players ? S.players.map(p => p.score) : S.score.slice(),
-    pool: S.pool,
-    no: S.players ? S.players.length : S.no,
-    target: S.target,
-    redActive: S.redActive,
-    maxShift: S.config ? S.config.maxShift : S.maxShift,
-    allowHI: S.config ? S.config.allowHI : S.allowHI
-  };
-}
-
-function slotVP(redActive, x) {
-  const vp = BASE_PTS[x];
-  return (redActive && vp === 1) ? 2 : vp;
-}
-
-function genOptsSim(S, me, D) {
-  const out = [];
-  const c = S.coins[me];
-  const legal = (X) => X >= 1 && X <= 6 && !(S.slots[X].owner === me && S.slots[X].awk);
-  if (legal(D)) out.push({ X: D, cost: 0, intu: false });
-  if (c >= 1) {
-    for (let X = 1; X <= 6; X++) {
-      if (X === D || Math.abs(X - D) > S.maxShift || !legal(X)) continue;
-      out.push({ X, cost: 1, intu: false });
+    if (p.coins >= 3 && state.slots[D].owner !== pid && !state.slots[D].awk) {
+      ops.push({ X: D, cost: 3, intu: true });
     }
+    return ops;
   }
-  if (S.allowHI && c >= 3 && S.slots[D].owner !== me && !S.slots[D].awk) {
-    out.push({ X: D, cost: 3, intu: true });
-  }
-  return out;
-}
 
-function genS4Sim(S, me, pushedX) {
-  const out = [{ type: 0, card: 0, copyCard: 0, tgt: 0 }];
-  for (let t = 1; t <= 6; t++) {
-    if (S.slots[t].owner === me && S.slots[t].awk) {
-      out.push({ type: 2, card: t, copyCard: 0, tgt: t });
+  function getLegalStep4Actions(state, pid, pushed) {
+    var acts = [{ type: 'END', card: 0, copyCard: 0, tgt: 0 }];
+    for (var rm = 1; rm <= 6; rm++) {
+      if (state.slots[rm].owner === pid && state.slots[rm].awk) {
+        acts.push({ type: 'RETREAT', card: rm, copyCard: 0, tgt: rm });
+      }
     }
-  }
-  const c = pushedX;
-  if (S.slots[c].owner !== me) return out;
-  if (c === 1) {
-    for (const sc of [2, 4, 5, 6]) {
-      if (S.slots[sc].owner < 0 || S.slots[sc].owner === me) continue;
-      if (sc === 2) {
-        if (S.pool > 0) {
-          for (let t = 1; t <= 6; t++) {
-            if (S.slots[t].owner === me && !S.slots[t].awk && !S.slots[t].sh) {
-              out.push({ type: 1, card: 1, copyCard: 2, tgt: t });
-            }
+    if (!pushed || state.slots[pushed].owner !== pid) return acts;
+
+    var addSkill = function (ac, cc) {
+      var ec = cc || ac;
+      if (ec === 2) {
+        if (state.pool > 0) {
+          for (var r2 = 1; r2 <= 6; r2++) {
+            var sl2 = state.slots[r2];
+            if (sl2.owner === pid && !sl2.awk && !sl2.sh) acts.push({ type: 'SKILL', card: ac, copyCard: cc, tgt: r2 });
           }
         }
-      } else if (sc === 4) {
-        if (S.coins[me] < 5) out.push({ type: 1, card: 1, copyCard: 4, tgt: 0 });
-      } else if (sc === 5) {
-        for (let t = 1; t <= 6; t++) {
-          if (S.slots[t].owner >= 0 && S.slots[t].owner !== me && S.slots[t].awk) {
-            out.push({ type: 1, card: 1, copyCard: 5, tgt: t });
-          }
+      } else if (ec === 3) {
+        for (var r3 = 1; r3 <= 6; r3++) {
+          var sl3 = state.slots[r3];
+          if (r3 !== 3 && sl3.owner === pid && !sl3.awk) acts.push({ type: 'SKILL', card: ac, copyCard: cc, tgt: r3 });
         }
-      } else if (sc === 6) {
-        for (let t = 1; t <= 5; t++) {
-          if (S.slots[t].owner < 0) out.push({ type: 1, card: 1, copyCard: 6, tgt: t });
+      } else if (ec === 4) {
+        if (state.players[pid].coins < 5) acts.push({ type: 'SKILL', card: ac, copyCard: cc, tgt: 0 });
+      } else if (ec === 5) {
+        for (var r5 = 1; r5 <= 6; r5++) {
+          var sl5 = state.slots[r5];
+          if (sl5.owner >= 0 && sl5.owner !== pid && sl5.awk) acts.push({ type: 'SKILL', card: ac, copyCard: cc, tgt: r5 });
         }
-      }
-    }
-  } else if (c === 2) {
-    if (S.pool > 0) {
-      for (let t = 1; t <= 6; t++) {
-        if (S.slots[t].owner === me && !S.slots[t].awk && !S.slots[t].sh) {
-          out.push({ type: 1, card: 2, copyCard: 0, tgt: t });
+      } else if (ec === 6) {
+        for (var r6 = 1; r6 <= 5; r6++) {
+          if (state.slots[r6].owner < 0) acts.push({ type: 'SKILL', card: ac, copyCard: cc, tgt: r6 });
         }
       }
-    }
-  } else if (c === 3) {
-    for (let t = 1; t <= 6; t++) {
-      if (t !== 3 && S.slots[t].owner === me && !S.slots[t].awk) {
-        out.push({ type: 1, card: 3, copyCard: 0, tgt: t });
-      }
-    }
-  } else if (c === 4) {
-    if (S.coins[me] < 5) out.push({ type: 1, card: 4, copyCard: 0, tgt: 0 });
-  } else if (c === 5) {
-    for (let t = 1; t <= 6; t++) {
-      if (S.slots[t].owner >= 0 && S.slots[t].owner !== me && S.slots[t].awk) {
-        out.push({ type: 1, card: 5, copyCard: 0, tgt: t });
-      }
-    }
-  } else if (c === 6) {
-    for (let t = 1; t <= 5; t++) {
-      if (S.slots[t].owner < 0) out.push({ type: 1, card: 6, copyCard: 0, tgt: t });
-    }
-  }
-  return out;
-}
+    };
 
-function applyS3Sim(S, me, o) {
-  S.coins[me] -= o.cost;
-  const sl = S.slots[o.X];
-  if (sl.owner === me && !sl.awk) {
-    if (sl.sh) { sl.sh = false; S.pool++; S.coins[me] = Math.min(5, S.coins[me] + 1); }
-    sl.awk = true;
-    S.score[me] += slotVP(S.redActive, o.X);
-  } else {
-    if (sl.owner >= 0 && sl.owner !== me && !sl.awk && sl.sh) {
-      S.pool++;
-      S.coins[sl.owner] = Math.min(5, S.coins[sl.owner] + 1);
-    }
-    sl.owner = me; sl.awk = false; sl.sh = false;
-    if (o.intu) { sl.awk = true; S.score[me] += slotVP(S.redActive, o.X); }
-  }
-  if (!S.redActive && S.score[me] >= 7) S.redActive = true;
-  return S.score[me] >= S.target;
-}
-
-function applyS4Sim(S, me, a) {
-  if (a.type === 0) return false;
-  if (a.type === 2) {
-    S.slots[a.tgt] = { owner: -1, awk: false, sh: false };
-    return false;
-  }
-  const ec = (a.card === 1 && a.copyCard) ? a.copyCard : a.card;
-  if (ec === 2) {
-    S.pool--; S.slots[a.tgt].sh = true;
-  } else if (ec === 3) {
-    const sl = S.slots[a.tgt];
-    if (sl.sh) { sl.sh = false; S.pool++; S.coins[me] = Math.min(5, S.coins[me] + 1); }
-    sl.awk = true;
-    S.score[me] += slotVP(S.redActive, a.tgt);
-    if (!S.redActive && S.score[me] >= 7) S.redActive = true;
-    return S.score[me] >= S.target;
-  } else if (ec === 4) {
-    S.coins[me] = Math.min(5, S.coins[me] + 1);
-  } else if (ec === 5) {
-    const e = S.slots[a.tgt].owner;
-    if (S.coins[e] > 0) { S.coins[e]--; S.coins[me] = Math.min(5, S.coins[me] + 1); }
-    S.slots[a.tgt] = { owner: me, awk: false, sh: false };
-  } else if (ec === 6) {
-    S.slots[a.tgt] = { owner: me, awk: false, sh: false };
-  }
-  return false;
-}
-
-function bestGainSim(S, me, D) {
-  const ops = genOptsSim(S, me, D);
-  let best = 0;
-  for (let i = 0; i < ops.length; i++) {
-    const T = cloneSimState(S);
-    if (applyS3Sim(T, me, ops[i])) return 100;
-    let g = T.score[me] - S.score[me];
-    if (ops[i].X === 3 && T.slots[3].owner === me) {
-      let bt = 0;
-      for (let t = 1; t <= 6; t++) {
-        if (t !== 3 && T.slots[t].owner === me && !T.slots[t].awk) {
-          bt = Math.max(bt, slotVP(T.redActive, t));
-        }
-      }
-      g += bt;
-    }
-    if (S.score[me] + g >= S.target) return 100;
-    if (g > best) best = g;
-  }
-  return best;
-}
-
-function evalLeafSim(S, me, P) {
-  if (S.score[me] >= S.target) return 1e9;
-  let v = P.w_score * S.score[me];
-  if (P.nonLinearCoin) {
-    const cv = [0.0, 5.5, 9.7, 13.3, 15.7, 16.9];
-    v += cv[Math.min(5, S.coins[me])];
-  } else {
-    const coinVal = S.allowHI
-      ? (P.w_coin * S.coins[me])
-      : (P.w_coin * Math.min(S.coins[me], 2) + 0.65 * P.w_coin * Math.max(0, S.coins[me] - 2));
-    v += coinVal;
-  }
-  if (P.zeroCoinCliff && S.coins[me] === 0) v -= 2.8;
-  if (S.allowHI && S.coins[me] >= 3 && S.score[me] >= S.target - 3) v += P.w_ready;
-
-  for (let o = 0; o < S.no; o++) {
-    if (o === me) continue;
-    const dist = (o - me + S.no) % S.no;
-    const sm = (P.seatWeightedThreat && dist === 1) ? 1.35 : 1.0;
-    v -= sm * (P.w_opp * S.score[o] + P.w_ocoin * S.coins[o]);
-  }
-  for (let t = 1; t <= 6; t++) {
-    const s = S.slots[t];
-    if (s.owner < 0) continue;
-    const vp = slotVP(S.redActive, t);
-    if (s.owner === me) {
-      if (s.awk) {
-        v += P.antiStealVet ? (S.coins[me] > 0 ? -1.4 : -0.3) : P.w_awk;
-      } else {
-        v += P.w_basic * vp + (s.sh ? P.w_shield : 0.0);
+    if (pushed === 1) {
+      var list = [2, 4, 5, 6];
+      for (var i = 0; i < list.length; i++) {
+        var sc = list[i];
+        var sl = state.slots[sc];
+        if (sl.owner >= 0 && sl.owner !== pid) addSkill(1, sc);
       }
     } else {
-      const dist = (s.owner - me + S.no) % S.no;
-      const sm = (P.seatWeightedThreat && dist === 1) ? 1.35 : 1.0;
-      v -= sm * (s.awk ? P.w_eawk : (P.w_ebasic * vp - (s.sh ? 0.3 * P.w_shield : 0.0)));
+      addSkill(pushed, 0);
     }
-  }
-  let eg = 0, pw = 0;
-  for (let d = 1; d <= 6; d++) {
-    const g = bestGainSim(S, me, d);
-    if (g >= 100) pw++;
-    eg += Math.min(g, 5);
-  }
-  v += P.w_next * (eg / 6.0) + P.w_self * (pw / 6.0);
-
-  if (!P.seatWeightedThreat) {
-    let psafe = 1.0;
-    for (let o = 0; o < S.no; o++) {
-      if (o === me || S.score[o] < S.target - 5) continue;
-      let ow = 0;
-      for (let d = 1; d <= 6; d++) if (bestGainSim(S, o, d) >= 100) ow++;
-      psafe *= (1.0 - ow / 6.0);
-    }
-    v -= P.w_threat * (1.0 - psafe);
-  } else {
-    let psafe = 1.0, wt = 0.0;
-    for (let o = 0; o < S.no; o++) {
-      if (o === me || S.score[o] < S.target - 5) continue;
-      let ow = 0;
-      for (let d = 1; d <= 6; d++) if (bestGainSim(S, o, d) >= 100) ow++;
-      const pwin = ow / 6.0;
-      const dist = (o - me + S.no) % S.no;
-      const disc = (dist === 1) ? 1.0 : (dist === 2 ? 0.8 : 0.65);
-      psafe *= (1.0 - pwin * disc);
-      if (dist === 1) wt += pwin * 14.0;
-    }
-    v -= P.w_threat * (1.0 - psafe) + wt;
-  }
-  return v;
-}
-
-function chooseAIPlan(stateObj, me, D, personaId, deterministic = false) {
-  const S = cloneSimState(stateObj);
-  const P = PERSONAS[personaId] || PERSONAS.E_BASE;
-  const ops = genOptsSim(S, me, D);
-  const plans = [{ rest: true, o: null, a: null }];
-  for (const op of ops) {
-    const T = cloneSimState(S);
-    if (applyS3Sim(T, me, op)) {
-      return { plan: { rest: false, o: op, a: { type: 0, card: 0, copyCard: 0, tgt: 0 } }, score: 1e9, winNow: true };
-    }
-    const a4s = genS4Sim(T, me, op.X);
-    for (const a4 of a4s) plans.push({ rest: false, o: op, a: a4 });
-  }
-  const baseRestPen = (S.coins[me] >= 2 && S.score[me] < 6) ? -3.2 : (S.coins[me] >= 4 ? -4.5 : -0.8);
-  const restPen = baseRestPen * (P.restScale || 1.0);
-  let best = -1e18, bestPlan = plans[0];
-  for (const pl of plans) {
-    const U = cloneSimState(S);
-    let won = false;
-    if (pl.rest) U.coins[me] = Math.min(5, U.coins[me] + 2);
-    else {
-      won = applyS3Sim(U, me, pl.o);
-      if (!won) won = applyS4Sim(U, me, pl.a);
-    }
-    if (won) return { plan: pl, score: 1e9, winNow: true };
-    const jitter = deterministic ? 0 : ((Math.random() * 2 - 1) * P.noise);
-    const sc = evalLeafSim(U, me, P) + (pl.rest ? restPen : 0) + jitter;
-    if (sc > best) { best = sc; bestPlan = pl; }
-  }
-  return { plan: bestPlan, score: best, winNow: false };
-}
-
-function describePlan(pl, S) {
-  if (pl.rest) return '休整 +2 幣';
-  let txt = pl.o.intu ? `3幣直覺 #${pl.o.X}` : (pl.o.cost === 1 ? `1幣改命→#${pl.o.X}` : `0幣順推 #${pl.o.X}`);
-  if (!pl.a || pl.a.type === 0) return txt + '（階段4結束）';
-  if (pl.a.type === 2) return txt + ` ＋ 0幣撤回 #${pl.a.tgt}`;
-  if (pl.a.card === 1) {
-    const t = pl.a.tgt ? `→#${pl.a.tgt}` : '';
-    return txt + ` ＋ #1借#${pl.a.copyCard}${t}`;
-  }
-  const t = pl.a.tgt ? `→#${pl.a.tgt}` : '';
-  return txt + ` ＋ 發#${pl.a.card}${t}`;
-}
-
-// ============================================================================
-// REAL GAME MUTATION & TELEMETRY
-// ============================================================================
-function addLog(text, cls = '') {
-  G.logs.push({ text, cls });
-}
-
-function gainCoinReal(seat, amt, sourceKey) {
-  if (amt <= 0) return 0;
-  const p = G.players[seat];
-  const before = p.coins;
-  const raw = before + amt;
-  const capped = Math.min(5, raw);
-  const ov = raw - capped;
-  p.coins = capped;
-  if (sourceKey) G.tel.coinSources[sourceKey] += amt;
-  G.tel.coinSinks.overflowLost += ov;
-  if (capped > before) G.tel.dialTouches++;
-  return capped - before;
-}
-
-function transferCoinReal(fromSeat, toSeat) {
-  const pf = G.players[fromSeat], pt = G.players[toSeat];
-  if (pf.coins <= 0) {
-    G.tel.card5StealWhiff++;
-    return 0;
-  }
-  pf.coins--;
-  G.tel.dialTouches++;
-  G.tel.coinSources.card5Steal++;
-  if (pt.coins < 5) {
-    pt.coins++;
-    G.tel.dialTouches++;
-  } else {
-    G.tel.coinSinks.overflowLost++;
-  }
-  return 1;
-}
-
-function checkRedReal(seat, reason) {
-  if (G.redActive) return;
-  if (G.players[seat].score >= 7) {
-    G.redActive = true;
-    G.redTriggeredRound = G.round;
-    G.redTriggeredBy = seat;
-    const p = G.players[seat];
-    addLog(`[R${G.round}-T${G.tel.totalTurns}] 🚨【7 分紅線觸發！】P${seat+1} ${p.name} 率先跨過 7 分（${reason}）→ #3 與 #5 已貼上 +2 覆蓋片！`, 'red');
-  }
-}
-
-function finishGame(winnerSeat, byHI) {
-  G.winnerSeatId = winnerSeat;
-  G.phase = 'OVER';
-  G.endTime = Date.now();
-  G.tel.hiFinish = !!byHI;
-  if (G.turnStartScore <= 6) G.tel.suddenWinFrom6OrLess = true;
-  if (G.turnStartWasBehind) G.tel.finalTurnOvertake = true;
-  const gainThisTurn = G.players[winnerSeat].score - G.turnStartScore;
-  if (gainThisTurn >= 4) G.tel.burst4VPCount++;
-  const p = G.players[winnerSeat];
-  addLog(`🏆 遊戲結束！P${winnerSeat+1} ${p.name}（${PERSONAS[p.persona].short}）以 ${p.score} 分獲勝！`, 'win');
-  renderAll();
-}
-
-function startTurnRoll() {
-  if (G.phase !== 'ROLL') return;
-  const me = G.activeSeat;
-  const p = G.players[me];
-  G.tel.totalTurns++;
-  if (p.coins === 0) G.tel.zeroCoinTurns++;
-  G.turnStartScore = p.score;
-  let maxOther = 0;
-  for (let i = 0; i < G.players.length; i++) if (i !== me) maxOther = Math.max(maxOther, G.players[i].score);
-  G.turnStartWasBehind = p.score < maxOther;
-
-  G.die = Math.floor(Math.random() * 6) + 1;
-  G.lastPush = null;
-  s4SubMode = null;
-  advisorOpen = false;
-
-  if (G.config.allowHI && p.coins >= 3 && G.slots[G.die].owner >= 0 && G.slots[G.die].owner !== me && G.slots[G.die].awk) {
-    G.tel.hiBlockedByEnemyAwkCount++;
+    return acts;
   }
 
-  G.phase = 'CHOOSE_S2';
-  renderAll();
+  // ==================== 4. GAME LIFECYCLE ====================
+  function createNewGame(cfg) {
+    clearAITimer();
+    stopClock();
+    UNDO_STACK = [];
+    UI_STATE = { step4Mode: null, borrowSkill: null, hiddenContracts: {}, renamePid: null };
 
-  if (p.persona !== 'HUMAN') {
-    aiTimer = setTimeout(() => executeAITurn(), G.config.aiSpeed);
-  }
-}
+    var pureLoot = isPureLootMode(cfg.mode);
+    var useVP = !pureLoot;
+    var useContracts = usesContractsMode(cfg.mode);
+    var useRed = useVP && cfg.mode !== 'sc_2210_nr';
+    var useWild = useContracts && !!cfg.useWild;
+    var allContracts = useContracts ? buildContracts(cfg.mode) : [];
+    var dealtContracts = useContracts ? shuffle(allContracts) : [];
 
-function executeRest() {
-  if (G.phase !== 'CHOOSE_S2') return;
-  const me = G.activeSeat;
-  const p = G.players[me];
-  G.tel.phase2Choices.rest_2coin++;
-  gainCoinReal(me, 2, 'rest');
-  addLog(`[R${G.round}-T${G.tel.totalTurns}] P${me+1} ${p.name}（骰 ${G.die}）：選擇休整 +2 幣（現 ${p.coins}/5 幣）。`, p.persona === 'HUMAN' ? 'human' : '');
-  advanceTurn();
-}
+    var boardOrder = cfg.layout === 'random' ? shuffle([1, 2, 3, 4, 5, 6]) : [1, 2, 3, 4, 5, 6];
+    var posOf = {};
+    for (var i = 0; i < 6; i++) posOf[boardOrder[i]] = i;
 
-function executePushS2(X, cost, intu) {
-  if (G.phase !== 'CHOOSE_S2') return;
-  const me = G.activeSeat;
-  const p = G.players[me];
-  p.coins -= cost;
-  if (cost > 0) G.tel.dialTouches++;
-  if (intu) {
-    G.tel.phase2Choices.heavyIntuition++;
-    G.tel.coinSinks.heavyIntuitionCost += 3;
-  } else if (cost === 1) {
-    G.tel.phase2Choices.shift_1c++;
-    G.tel.coinSinks.shiftCost += 1;
-  } else {
-    G.tel.phase2Choices.direct_0c++;
-  }
-
-  const sl = G.slots[X];
-  const ct = G.tel.cards[X];
-  let notes = [];
-  let scored = 0;
-  let methodTxt = intu ? '3幣直覺' : (cost === 1 ? '1幣改命' : '0幣順推');
-
-  if (sl.owner === me && !sl.awk) {
-    if (sl.sh) {
-      sl.sh = false; G.pool++;
-      G.tel.tokenStats.shieldRemovedOnAwk++;
-      gainCoinReal(me, 1, 'shieldPromote');
-      notes.push('🛡護航賞金+1幣');
-    }
-    sl.awk = true;
-    scored = slotVP(G.redActive, X);
-    p.score += scored;
-    ct.awakened++;
-    ct.pointsScored += scored;
-    checkRedReal(me, `#${X}升格`);
-  } else {
-    if (sl.owner >= 0 && sl.owner !== me) {
-      const vic = sl.owner;
-      if (sl.awk) {
-        G.tel.clashChoices.kickAwkCount++;
-      } else {
-        G.tel.clashChoices.kickBaseCount++;
-        if (sl.sh) {
-          G.pool++;
-          G.tel.tokenStats.shieldInsuranceByClash++;
-          gainCoinReal(vic, 1, 'shieldInsurance');
-          notes.push(`🛡破 P${vic+1} 盾賠+1幣`);
+    var deck = [];
+    var roomLoot = {};
+    if (useContracts) {
+      if (pureLoot) {
+        for (var t = 0; t < 4; t++) {
+          for (var k = 0; k < 7; k++) deck.push(t);
         }
+        deck = shuffle(deck);
+        var initial6 = shuffle([0, 1, 2, 3, deck.pop(), deck.pop()]);
+        for (var rm = 1; rm <= 6; rm++) roomLoot[rm] = initial6[rm - 1];
+      } else {
+        for (var t2 = 0; t2 < 4; t2++) {
+          for (var k2 = 0; k2 < 8; k2++) deck.push(t2);
+        }
+        deck = shuffle(deck);
+        for (var rm2 = 1; rm2 <= 6; rm2++) roomLoot[rm2] = deck.pop();
+      }
+    } else {
+      for (var rm3 = 1; rm3 <= 6; rm3++) roomLoot[rm3] = -1;
+    }
+
+    var slots = {};
+    for (var s = 1; s <= 6; s++) {
+      slots[s] = { owner: -1, awk: false, sh: false };
+    }
+
+    var cfgNames = Array.isArray(cfg.names) ? cfg.names : ['', '', '', ''];
+    var players = [];
+    for (var pIdx = 0; pIdx < cfg.nPlayers; pIdx++) {
+      players.push({
+        id: pIdx,
+        gang: GANGS[pIdx],
+        ctrl: cfg.seats[pIdx] || (pIdx === 0 ? 'human' : 'pro'),
+        customName: (cfgNames[pIdx] || '').trim().slice(0, 16),
+        coins: 2,
+        score: 0,
+        have: [0, 0, 0, 0],
+        totalLoot: 0,
+        thinkMs: 0,
+        turnsTaken: 0,
+        contract: useContracts && dealtContracts[pIdx] ? dealtContracts[pIdx] : null
+      });
+    }
+
+    var humanCount = players.filter(function (p) { return p.ctrl === 'human'; }).length;
+    if (humanCount > 1) {
+      players.forEach(function (p) {
+        if (p.ctrl === 'human') UI_STATE.hiddenContracts[p.id] = true;
+      });
+    }
+
+    G = {
+      cfg: JSON.parse(JSON.stringify(cfg)),
+      useVP: useVP,
+      useContracts: useContracts,
+      useRed: useRed,
+      useWild: useWild,
+      allContracts: allContracts,
+      target: 10,
+      redThresh: 7,
+      redActive: false,
+      pool: 6,
+      boardOrder: boardOrder,
+      posOf: posOf,
+      slots: slots,
+      roomLoot: roomLoot,
+      deck: deck,
+      players: players,
+      round: 1,
+      turnIdx: 0,
+      phase: 'ROLL',
+      dice: null,
+      pushedRoom: null,
+      winner: null,
+      winType: null,
+      elapsedMs: 0,
+      lastTickAt: Date.now(),
+      paused: false,
+      logs: [],
+      mdLogs: [],
+      stats: {
+        turns: 0, shifts: 0, hiUsed: 0, rests: 0,
+        promotes: 0, c3Assists: 0, retreats: 0, kicks: 0, shields: 0,
+        redRound: null
+      }
+    };
+
+    var modeLabel = getModeLabel(cfg.mode, useWild);
+    var layoutLabel = cfg.layout === 'random'
+      ? ('隨機 2×3（上排 ' + boardOrder.slice(0, 3).join('-') + ' ／ 下排 ' + boardOrder.slice(3).join('-') + '）')
+      : '固定 2×3（1-2-3 ／ 4-5-6）';
+
+    addLog('=== 新局開始｜' + cfg.nPlayers + '人｜' + layoutLabel + '｜' + modeLabel + ' ===', 'round-hdr');
+    if (useContracts) {
+      var lootSummary = boardOrder.map(function (r) { return '#' + r + TREASURES[roomLoot[r]].icon; }).join(' ');
+      addLog('開局 6 房明置寶物：' + lootSummary);
+    }
+    addLog('--- 第 1 輪（00:00） ---', 'round-hdr');
+
+    startClock();
+    renderAll();
+    scheduleNextIfNeeded();
+  }
+
+  function pushUndoSnapshot() {
+    UNDO_STACK.push(JSON.parse(JSON.stringify(G)));
+    if (UNDO_STACK.length > 25) UNDO_STACK.shift();
+  }
+
+  function undoTurn() {
+    if (UNDO_STACK.length === 0) return;
+    flushTimeDelta();
+    clearAITimer();
+
+    var keepElapsed = G ? G.elapsedMs : 0;
+    var keepPaused = G ? G.paused : false;
+    var keepThink = G ? G.players.map(function (p) { return p.thinkMs; }) : [];
+    var keepNames = G ? G.players.map(function (p) { return p.customName; }) : [];
+
+    G = UNDO_STACK.pop();
+    G.elapsedMs = keepElapsed;
+    G.paused = keepPaused;
+    G.lastTickAt = Date.now();
+    G.players.forEach(function (p, idx) {
+      if (typeof keepThink[idx] === 'number') p.thinkMs = keepThink[idx];
+      if (typeof keepNames[idx] === 'string') p.customName = keepNames[idx];
+    });
+
+    UI_STATE.step4Mode = null;
+    UI_STATE.borrowSkill = null;
+    startClock();
+    renderAll();
+    showToast('已回退至上一步（計時保留）');
+  }
+
+  function gainCoinReal(pid, amt) {
+    var p = G.players[pid];
+    var before = p.coins;
+    p.coins = Math.min(5, p.coins + amt);
+    return p.coins - before;
+  }
+
+  function awardPromotionReal(pid, rm, sourceLabel) {
+    var p = G.players[pid];
+    var vpMsg = '';
+    if (G.useVP) {
+      var vp = roomVP(G, rm);
+      p.score += vp;
+      vpMsg = '：+' + vp + ' 戰利品（共 ' + p.score + ' 分）';
+    }
+    G.stats.promotes++;
+
+    var lootMsg = '';
+    if (G.useContracts && G.roomLoot[rm] >= 0) {
+      var tp = G.roomLoot[rm];
+      p.have[tp]++;
+      p.totalLoot++;
+      var nextTp = drawTreasureReal(G);
+      G.roomLoot[rm] = nextTp;
+      lootMsg = (G.useVP ? '，' : '：') + '取走 ' + TREASURES[tp].icon + TREASURES[tp].name + '（#' + rm + ' 翻新為 ' + TREASURES[nextTp].icon + TREASURES[nextTp].name + '）';
+    }
+
+    addLog(getPlayerIconLabel(p) + sourceLabel + '升格 #' + rm + ' ' + ROOMS_META[rm].role + vpMsg + lootMsg);
+
+    if (G.useVP && G.useRed && !G.redActive && p.score >= G.redThresh) {
+      G.redActive = true;
+      G.stats.redRound = G.round;
+      addLog('🔥 【7 分紅線啟動！】' + getPlayerLabel(p) + ' 率先達 ' + p.score + ' 戰利品，下一次升格起 #3、#5 一律改為 +2 戰利品！', 'redline');
+    }
+
+    var wt = checkWinState(G, pid);
+    if (wt) {
+      finishGame(pid, wt);
+      return true;
+    }
+    return false;
+  }
+
+  function doRollDice() {
+    if (!G || G.phase !== 'ROLL' || G.paused) return;
+    flushTimeDelta();
+    clearAITimer();
+
+    var p = G.players[G.turnIdx];
+    if (p.ctrl === 'human') pushUndoSnapshot();
+
+    G.dice = rollD6();
+    G.phase = 'CHOOSE';
+    G.pushedRoom = null;
+    UI_STATE.step4Mode = null;
+    UI_STATE.borrowSkill = null;
+    G.stats.turns++;
+    p.turnsTaken++;
+
+    addLog(getPlayerIconLabel(p) + ' 擲出 🎲 ' + G.dice + ' 點（#' + G.dice + ' ' + ROOMS_META[G.dice].place + '）');
+    renderAll();
+
+    if (p.ctrl !== 'human' && !G.paused) {
+      AI_TIMER = setTimeout(runAITurnDecision, G.cfg.speed);
+    }
+  }
+
+  function executeRest() {
+    if (!G || G.phase !== 'CHOOSE' || G.paused) return;
+    flushTimeDelta();
+    clearAITimer();
+
+    var pid = G.turnIdx;
+    var p = G.players[pid];
+    var gained = gainCoinReal(pid, 2);
+    G.stats.rests++;
+    addLog(getPlayerIconLabel(p) + ' 選擇【避風頭】，領取 +' + gained + ' 經費（現有 ' + p.coins + '/5），回合結束。');
+    advanceTurn();
+  }
+
+  function executeStep2Opt(opt) {
+    if (!G || G.phase !== 'CHOOSE' || G.paused) return;
+    flushTimeDelta();
+    clearAITimer();
+
+    var pid = G.turnIdx;
+    var p = G.players[pid];
+    p.coins -= opt.cost;
+
+    if (opt.intu) G.stats.hiUsed++;
+    else if (opt.cost === 1) G.stats.shifts++;
+
+    var actTag = opt.intu ? '【打通關】(-3幣)' : (opt.cost === 1 ? '【買情報】(-1幣)' : '【隨便派】(0幣)');
+    var sl = G.slots[opt.X];
+
+    if (sl.owner === pid && !sl.awk) {
+      var shMsg = '';
+      if (sl.sh) {
+        sl.sh = false;
+        G.pool++;
+        var g = gainCoinReal(pid, 1);
+        shMsg = '（護身符繳回領 +' + g + ' 幣）';
+      }
+      sl.awk = true;
+      var won = awardPromotionReal(pid, opt.X, ' ' + actTag + shMsg);
+      if (won) return;
+    } else {
+      var kickMsg = '';
+      if (sl.owner >= 0 && sl.owner !== pid) {
+        G.stats.kicks++;
+        var vic = G.players[sl.owner];
+        var wasVet = sl.awk;
+        var vicSh = '';
+        if (!wasVet && sl.sh) {
+          G.pool++;
+          var vg = gainCoinReal(sl.owner, 1);
+          vicSh = '，護身符保命退回領 +' + vg + ' 幣';
+        }
+        kickMsg = '，趕出 ' + getPlayerIconLabel(vic) + (wasVet ? '老手' : '菜鳥') + vicSh;
+      }
+      G.slots[opt.X] = { owner: pid, awk: opt.intu, sh: false };
+      if (opt.intu) {
+        var won2 = awardPromotionReal(pid, opt.X, ' ' + actTag + kickMsg + '直接老手');
+        if (won2) return;
+      } else {
+        addLog(getPlayerIconLabel(p) + ' ' + actTag + '派菜鳥進 #' + opt.X + ' ' + ROOMS_META[opt.X].role + kickMsg + '。');
       }
     }
-    sl.owner = me; sl.awk = false; sl.sh = false;
-    ct.pushed++;
-    if (intu) {
-      sl.awk = true;
-      scored = slotVP(G.redActive, X);
-      p.score += scored;
-      ct.awakened++;
-      ct.pointsScored += scored;
-      checkRedReal(me, `#${X}直覺升格`);
+
+    G.pushedRoom = opt.X;
+    G.phase = 'STEP4';
+    UI_STATE.step4Mode = null;
+    UI_STATE.borrowSkill = null;
+    renderAll();
+  }
+
+  function executeStep4Action(act) {
+    if (!G || G.phase !== 'STEP4' || G.paused) return;
+    flushTimeDelta();
+    clearAITimer();
+
+    var pid = G.turnIdx;
+    var p = G.players[pid];
+
+    if (act.type === 'END') {
+      addLog(getPlayerIconLabel(p) + ' 直接結束回合。');
+      advanceTurn();
+      return;
     }
-  }
+    if (act.type === 'RETREAT') {
+      G.slots[act.tgt] = { owner: -1, awk: false, sh: false };
+      G.stats.retreats++;
+      addLog(getPlayerIconLabel(p) + ' 選擇【見好就收】，將 #' + act.tgt + ' ' + ROOMS_META[act.tgt].role + '老手撤回接應車。');
+      advanceTurn();
+      return;
+    }
 
-  G.lastPush = {
-    X, cost, intu, methodTxt, scored, notes,
-    prefix: `[R${G.round}-T${G.tel.totalTurns}] P${me+1} ${p.name}（骰 ${G.die}）：推#${X}(${methodTxt})`
-  };
-
-  if (p.score >= G.target) {
-    const noteStr = notes.length ? `（${notes.join('、')}）` : '';
-    addLog(`${G.lastPush.prefix}${noteStr}【+${scored}分→${p.score}分】🏆 獲勝！`, p.persona === 'HUMAN' ? 'human' : '');
-    finishGame(me, intu);
-    return;
-  }
-
-  G.phase = 'CHOOSE_S4';
-  s4SubMode = null;
-  s4PendingCard = null;
-  s4PendingCopy = 0;
-
-  const sim = cloneSimState(G);
-  const s4Opts = genS4Sim(sim, me, X);
-  if (s4Opts.length <= 1 && p.persona === 'HUMAN') {
-    executeS4({ type: 0, card: 0, copyCard: 0, tgt: 0 }, true);
-    return;
-  }
-  renderAll();
-}
-
-function executeS4(act, autoEmpty = false) {
-  if (G.phase !== 'CHOOSE_S4') return;
-  const me = G.activeSeat;
-  const p = G.players[me];
-  const lp = G.lastPush;
-  let s4Txt = '';
-  let scored4 = 0;
-
-  if (act.type === 0) {
-    G.tel.phase4CommandChoices.passTurn++;
-    s4Txt = autoEmpty ? '（階段4無可發絕活）' : '（跳過階段4）';
-  } else if (act.type === 2) {
-    G.tel.phase4CommandChoices.fallbackRetreat0Coin++;
-    G.tel.cards[act.tgt].tacticalRetreats++;
-    G.slots[act.tgt] = { owner: -1, awk: false, sh: false };
-    s4Txt = ` ＋ 撤回#${act.tgt}`;
-  } else if (act.type === 1) {
-    G.tel.phase4CommandChoices.freeSelfSkill++;
-    G.tel.cards[act.card].skillTriggered++;
-    const ec = (act.card === 1 && act.copyCard) ? act.copyCard : act.card;
-    if (act.card === 1) G.tel.mirrorBreakdown[act.copyCard]++;
-
+    var ec = act.copyCard || act.card;
+    var borrowPrefix = act.copyCard ? ('【借刀】借用敵方 #' + act.copyCard + ' ') : '';
     if (ec === 2) {
       G.pool--;
       G.slots[act.tgt].sh = true;
-      G.tel.tokenStats.shieldApplied++;
-      s4Txt = act.card === 1 ? ` ＋ #1借#2→#${act.tgt}` : ` ＋ 發#2→#${act.tgt}`;
+      G.stats.shields++;
+      addLog(getPlayerIconLabel(p) + ' 發動 ' + borrowPrefix + '【護衛】，交給自家 #' + act.tgt + ' 菜鳥 1 枚護身符（公會剩 ' + G.pool + '）。');
     } else if (ec === 3) {
-      const sl = G.slots[act.tgt];
+      G.stats.c3Assists++;
+      var sl = G.slots[act.tgt];
+      var shMsg = '';
       if (sl.sh) {
-        sl.sh = false; G.pool++;
-        G.tel.tokenStats.shieldRemovedOnAwk++;
-        gainCoinReal(me, 1, 'shieldPromote');
-        lp.notes.push('🛡護航賞金+1幣');
+        sl.sh = false;
+        G.pool++;
+        var g = gainCoinReal(pid, 1);
+        shMsg = '（護身符繳回領 +' + g + ' 幣）';
       }
       sl.awk = true;
-      scored4 = slotVP(G.redActive, act.tgt);
-      p.score += scored4;
-      G.tel.cards[act.tgt].awakened++;
-      G.tel.cards[act.tgt].pointsScored += scored4;
-      G.tel.cards[3].assistedAwakenings++;
-      G.tel.cards[3].assistedPoints += scored4;
-      checkRedReal(me, `#3召喚#${act.tgt}`);
-      s4Txt = ` ＋ 發#3→#${act.tgt}`;
+      var won = awardPromotionReal(pid, act.tgt, ' 發動【開鎖】' + shMsg);
+      if (won) return;
     } else if (ec === 4) {
-      const srcKey = act.card === 1 ? 'card1Mirror4' : (G.slots[4].awk ? 'card4AwkSupply' : 'card4Base');
-      gainCoinReal(me, 1, srcKey);
-      s4Txt = act.card === 1 ? ` ＋ #1借#4` : ` ＋ 發#4`;
+      var g4 = gainCoinReal(pid, 1);
+      addLog(getPlayerIconLabel(p) + ' 發動 ' + borrowPrefix + '【扒包】，取得 +' + g4 + ' 經費（現有 ' + p.coins + '/5）。');
     } else if (ec === 5) {
-      const vic = G.slots[act.tgt].owner;
-      transferCoinReal(vic, me);
-      G.slots[act.tgt] = { owner: me, awk: false, sh: false };
-      G.tel.warpSeizeCount++;
-      G.tel.cards[act.tgt].warpSeizedCount++;
-      s4Txt = act.card === 1 ? ` ＋ #1借#5→#${act.tgt}` : ` ＋ 發#5→#${act.tgt}`;
+      var eId = G.slots[act.tgt].owner;
+      var enemy = G.players[eId];
+      var stealTxt = '對方身無分文（只趕人）';
+      if (enemy.coins > 0) {
+        enemy.coins--;
+        if (p.coins < 5) {
+          p.coins++;
+          stealTxt = '搶走 1 幣（現有 ' + p.coins + '/5）';
+        } else {
+          stealTxt = '搶走對方 1 幣（自己已滿 5 歸公會）';
+        }
+      }
+      G.slots[act.tgt] = { owner: pid, awk: false, sh: false };
+      G.stats.kicks++;
+      addLog(getPlayerIconLabel(p) + ' 發動 ' + borrowPrefix + '【黑吃黑】打擊 ' + getPlayerIconLabel(enemy) + ' #' + act.tgt + ' 老手：' + stealTxt + '，自家菜鳥接位。');
     } else if (ec === 6) {
-      G.slots[act.tgt] = { owner: me, awk: false, sh: false };
-      G.tel.cavalryAdvanceCount++;
-      G.tel.cards[act.tgt].cavalryPulledCount++;
-      s4Txt = act.card === 1 ? ` ＋ #1借#6→#${act.tgt}` : ` ＋ 發#6→#${act.tgt}`;
+      G.slots[act.tgt] = { owner: pid, awk: false, sh: false };
+      addLog(getPlayerIconLabel(p) + ' 發動 ' + borrowPrefix + '【領路】，將自家 #' + act.tgt + ' 菜鳥直接帶進空點。');
+    }
+
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    G.turnIdx++;
+    if (G.turnIdx >= G.players.length) {
+      G.turnIdx = 0;
+      G.round++;
+      addLog('--- 第 ' + G.round + ' 輪（' + formatMMSS(G.elapsedMs) + '） ---', 'round-hdr');
+    }
+    G.phase = 'ROLL';
+    G.dice = null;
+    G.pushedRoom = null;
+    UI_STATE.step4Mode = null;
+    UI_STATE.borrowSkill = null;
+    renderAll();
+    scheduleNextIfNeeded();
+  }
+
+  function finishGame(pid, winType) {
+    flushTimeDelta();
+    clearAITimer();
+    stopClock();
+    G.phase = 'OVER';
+    G.winner = pid;
+    G.winType = winType;
+
+    var p = G.players[pid];
+    var label = '戰利品率先達 10 分';
+    if (winType === 'BOTH') {
+      label = '雙條件同時達標（10 戰利品 ＋ 秘密委託單）';
+    } else if (winType === 'CON_WILD' && p.contract) {
+      label = '秘密委託＋黑市折抵（2換1）達標（' + p.contract.code + ' ' + p.contract.title + '）';
+    } else if (winType === 'CON' && p.contract) {
+      label = '秘密委託直接達標（' + p.contract.code + ' ' + p.contract.title + '）';
+    }
+    addLog('🏆 遊戲結束！' + getPlayerIconLabel(p) + ' 以【' + label + '】奪得「頭號大盜」！（第 ' + G.round + ' 輪，總耗時 ' + formatDurationText(G.elapsedMs) + '）', 'win');
+    renderAll();
+  }
+
+  function scheduleNextIfNeeded() {
+    clearAITimer();
+    if (!G || G.phase === 'OVER' || G.paused) return;
+    var p = G.players[G.turnIdx];
+    if (p.ctrl !== 'human') {
+      if (G.phase === 'ROLL') {
+        AI_TIMER = setTimeout(doRollDice, Math.max(100, Math.floor(G.cfg.speed * 0.6)));
+      } else if (G.phase === 'CHOOSE') {
+        AI_TIMER = setTimeout(runAITurnDecision, G.cfg.speed);
+      }
+    } else if (G.cfg.autoRoll && G.phase === 'ROLL') {
+      AI_TIMER = setTimeout(doRollDice, 140);
     }
   }
 
-  const totalGain = lp.scored + scored4;
-  const noteStr = lp.notes.length ? `（${lp.notes.join('、')}）` : '';
-  const scoreStr = totalGain > 0 ? `【+${totalGain}分→${p.score}分】` : '';
-  const winStr = p.score >= G.target ? ' 🏆 獲勝！' : '';
-  addLog(`${lp.prefix}${s4Txt}${noteStr}${scoreStr}${winStr}`, p.persona === 'HUMAN' ? 'human' : '');
-
-  if (p.score >= G.target) {
-    finishGame(me, false);
-    return;
-  }
-  if (totalGain >= 4) G.tel.burst4VPCount++;
-  advanceTurn();
-}
-
-function advanceTurn() {
-  G.turnIndex++;
-  G.activeSeat = G.turnIndex % G.players.length;
-  G.round = Math.floor(G.turnIndex / G.players.length) + 1;
-  G.phase = 'ROLL';
-  G.die = null;
-  G.lastPush = null;
-  s4SubMode = null;
-  advisorOpen = false;
-  renderAll();
-
-  if (G.players[G.activeSeat].persona !== 'HUMAN') {
-    aiTimer = setTimeout(() => startTurnRoll(), Math.max(120, Math.floor(G.config.aiSpeed * 0.6)));
-  }
-}
-
-function executeAITurn() {
-  if (!G || G.phase !== 'CHOOSE_S2') return;
-  const me = G.activeSeat;
-  const p = G.players[me];
-  const { plan } = chooseAIPlan(G, me, G.die, p.persona, false);
-  if (plan.rest) {
-    executeRest();
-    return;
-  }
-  executePushS2(plan.o.X, plan.o.cost, plan.o.intu);
-  if (G.phase === 'CHOOSE_S4') {
-    executeS4(plan.a, false);
-  }
-}
-
-// ============================================================================
-// TELEMETRY REPORT GENERATOR (Compatible with V14 format)
-// ============================================================================
-function buildTelemetryMarkdown() {
-  const c = G.config;
-  const ver = `V14_SELF_W${c.maxShift}_MIRROR_C2_2A1_B1${c.allowHI ? '' : '_NOHI'}`;
-  const np = G.players.length;
-  const durSec = Math.max(1, Math.round(((G.endTime || Date.now()) - G.startTime) / 1000));
-  const t = G.tel;
-  const cs = t.coinSources;
-  const outSum = cs.initial + cs.rest + cs.shieldInsurance + cs.shieldPromote + cs.card4Base + cs.card4AwkSupply + cs.card1Mirror4;
-  const sinkSum = t.coinSinks.shiftCost + t.coinSinks.heavyIntuitionCost + t.coinSinks.overflowLost;
-  const endCoins = G.players.reduce((a, p) => a + p.coins, 0);
-  const okBalance = (outSum - sinkSum === endCoins);
-
-  let totPush = 0, totAwk = 0, totPts = 0;
-  for (let i = 1; i <= 6; i++) {
-    totPush += t.cards[i].pushed + t.cards[i].cavalryPulledCount + t.cards[i].warpSeizedCount;
-    totAwk += t.cards[i].awakened;
-    totPts += t.cards[i].pointsScored;
-  }
-  const convRate = totPush ? (totAwk * 100 / totPush).toFixed(1) : '0.0';
-  const c3Share = totPts ? (t.cards[3].assistedPoints * 100 / totPts).toFixed(1) : '0.0';
-  const redOver = G.redTriggeredBy !== null && G.winnerSeatId !== null && G.redTriggeredBy !== G.winnerSeatId;
-  const redStr = G.redTriggeredBy !== null
-    ? `第 ${G.redTriggeredRound} 輪由 P${G.redTriggeredBy+1} ${G.players[G.redTriggeredBy].name} 觸發（${redOver ? '終局被反超' : '終局未反超'}）`
-    : '未觸發';
-
-  const lines = [
-    `# 《誰是賊王》${ver} 遙測數據戰報`,
-    `- **規則基準版本**：\`${ver}\`（純自擲單骰 / 改命射程:W${c.maxShift}(±1~${c.maxShift}) / 3幣直覺:${c.allowHI?'開':'關'} / #1 借刀 / 紅線:C2 / #2:2a1 / 覺醒遙控:關(B1)）`,
-    `- **對局參數**：${np}P ‧ 全空盤起手 ‧ 目標 10 分 ‧ 起始 2 幣 / 上限 5 幣`,
-    `- **總輪數與耗時**：${G.round} 輪（共 ${t.totalTurns} 動）‧ 耗時：${durSec} 秒 ‧ 平均撥盤：${(t.dialTouches / Math.max(1, t.totalTurns)).toFixed(2)} 次`,
-    `- **紅線紀錄**：${redStr}`,
-    `- **金幣守恆驗算**：公區產出 \`${outSum}\` − 消耗與溢額 \`${sinkSum}\` = \`${outSum - sinkSum}\` vs 終局結餘 \`${endCoins}\`（${okBalance ? '✅ 100% 閉合' : '⚠️ 異常'}）`,
-    ``,
-    `## 一、核心 KPI 摘要`,
-    `| 指標 | 數值 |`,
-    `| :--- | :--- |`,
-    `| 階段 2 指令分佈 | 順推 **${t.phase2Choices.direct_0c}** ／ 改命1幣 **${t.phase2Choices.shift_1c}** ／ 直覺 **${t.phase2Choices.heavyIntuition}** ／ 休整 **${t.phase2Choices.rest_2coin}** |`,
-    `| 擊退與 #1 借刀分佈 | 踢敵菜鳥 **${t.clashChoices.kickBaseCount}** ／ 踢敵老手 **${t.clashChoices.kickAwkCount}** ｜ 借刀：#2(${t.mirrorBreakdown[2]}) / #4(${t.mirrorBreakdown[4]}) / #5(${t.mirrorBreakdown[5]}) / #6(${t.mirrorBreakdown[6]}) |`,
-    `| 爆發與轉化率 | 單動≥4分 **${t.burst4VPCount} 次** ／ ≤6分驟死 **${t.suddenWinFrom6OrLess}** ／ 終回合逆轉 **${t.finalTurnOvertake}** ／ 轉化率 **${convRate}%** ／ #3助攻佔比 **${c3Share}%** |`,
-    `| 護盾與 #5 搶幣 | 掛盾 **${t.tokenStats.shieldApplied}**（升格卸盾 ${t.tokenStats.shieldRemovedOnAwk} / 賞金+${t.coinSources.shieldPromote}幣 / 破盾賠幣 ${t.tokenStats.shieldInsuranceByClash}）｜ #5 奪 **${t.coinSources.card5Steal} 幣**（撲空 ${t.card5StealWhiff}）｜ 0 幣回合 **${t.zeroCoinTurns}** |`,
-    `| 階段 4 選擇 | 發動本牌 **${t.phase4CommandChoices.freeSelfSkill}** ／ 0幣撤回 **${t.phase4CommandChoices.fallbackRetreat0Coin}** ／ 結束 **${t.phase4CommandChoices.passTurn}** |`,
-    ``,
-    `### 參戰玩家終局表現`,
-    `| 玩家 | 流派控制器 | 順位 | 最終得分 | 結算行動幣 | 終局狀態 |`,
-    `| :--- | :--- | :--- | :--- | :--- | :--- |`
-  ];
-  for (const p of G.players) {
-    lines.push(`| P${p.id+1} ${p.name} | ${p.persona} | Seat ${p.id+1} | ${p.score} 分 | ${p.coins}/5 幣 | ${G.winnerSeatId === p.id ? '🏆 獲勝' : '-'} |`);
-  }
-  lines.push('', '## 二、六卡漏斗', '| 卡牌 | 進駐 (增援/搶位) | 權能生效 | 覺醒次數 (轉化率) | 貢獻勝分 | 撤回 |', '| :--- | :--- | :--- | :--- | :--- | :--- |');
-  for (let i = 1; i <= 6; i++) {
-    const cd = t.cards[i];
-    const inTot = cd.pushed + cd.cavalryPulledCount + cd.warpSeizedCount;
-    const r = inTot ? (cd.awakened * 100 / inTot).toFixed(1) : '0.0';
-    const extra = i === 3 ? ` (助攻 +${cd.assistedPoints}分)` : '';
-    lines.push(`| #${i} ${ROLE_INFO[i].name} (基礎+${BASE_PTS[i]}分) | ${cd.pushed} (增援${cd.cavalryPulledCount}/搶位${cd.warpSeizedCount}) | ${cd.skillTriggered} | ${cd.awakened} (${r}%) | ${cd.pointsScored} 分${extra} | ${cd.tacticalRetreats} |`);
-  }
-  lines.push('', '## 三、完整時間軸日誌', '```text');
-  for (const l of G.logs) lines.push(l.text);
-  lines.push('```', '', '## 四、JSON 遙測', '```json');
-  const jsonObj = {
-    rulesVersion: ver,
-    mode: `${np}P`,
-    maxShift: c.maxShift,
-    allowHI: c.allowHI,
-    personas: G.players.map(p => p.persona),
-    totalRounds: G.round,
-    totalTurns: t.totalTurns,
-    winnerSeatId: G.winnerSeatId,
-    redTriggeredRound: G.redTriggeredRound,
-    redTriggeredBy: G.redTriggeredBy,
-    redTriggerOvertaken: redOver,
-    finalTurnOvertake: t.finalTurnOvertake,
-    zeroCoinTurns: t.zeroCoinTurns,
-    dialTouches: t.dialTouches,
-    burst4VPCount: t.burst4VPCount,
-    suddenWinFrom6OrLess: t.suddenWinFrom6OrLess,
-    hiFinish: t.hiFinish,
-    phase2Choices: t.phase2Choices,
-    clashChoices: t.clashChoices,
-    phase4CommandChoices: t.phase4CommandChoices,
-    mirrorBreakdown: t.mirrorBreakdown,
-    coinSources: t.coinSources,
-    coinSinks: t.coinSinks,
-    tokenStats: t.tokenStats,
-    cards: t.cards,
-    durationSec: durSec,
-    finalScores: G.players.map(p => p.score),
-    finalCoins: G.players.map(p => p.coins)
-  };
-  lines.push(JSON.stringify(jsonObj, null, 2), '```');
-  return lines.join('\n');
-}
-
-// ============================================================================
-// UI RENDERING & HUMAN INTERACTION
-// ============================================================================
-function renderAll() {
-  if (!G) return;
-  const np = G.players.length;
-  const me = G.activeSeat;
-  const p = G.players[me];
-  const isHumanTurn = (p.persona === 'HUMAN' && G.phase !== 'OVER');
-
-  document.getElementById('hdrRuleBadge').textContent = `W${G.config.maxShift} ±1~${G.config.maxShift} · ${G.config.allowHI ? '含3幣直覺' : '無直覺'}`;
-  document.getElementById('hdrRedBadge').style.display = G.redActive ? 'inline-block' : 'none';
-  document.getElementById('metaRound').textContent = `R${G.round}`;
-  document.getElementById('metaTurns').textContent = G.tel.totalTurns;
-  document.getElementById('metaShift').textContent = `±1~${G.config.maxShift}`;
-  document.getElementById('metaHI').textContent = G.config.allowHI ? '開' : '關';
-  document.getElementById('poolShieldTxt').textContent = G.pool;
-
-  const cs = G.tel.coinSources;
-  const outS = cs.initial + cs.rest + cs.shieldInsurance + cs.shieldPromote + cs.card4Base + cs.card4AwkSupply + cs.card1Mirror4;
-  const sinkS = G.tel.coinSinks.shiftCost + G.tel.coinSinks.heavyIntuitionCost + G.tel.coinSinks.overflowLost;
-  const curC = G.players.reduce((a, x) => a + x.coins, 0);
-  document.getElementById('coinCheckTxt').textContent = (outS - sinkS === curC) ? '金幣閉合 ✅' : '帳目異常 ⚠️';
-
-  const rb = document.getElementById('redBanner');
-  rb.classList.toggle('show', G.redActive);
-  if (G.redActive && G.redTriggeredBy !== null) {
-    document.getElementById('redTriggerInfo').textContent = `R${G.redTriggeredRound} · P${G.redTriggeredBy+1}`;
-  }
-
-  const ps = document.getElementById('playersStrip');
-  ps.className = `players-grid cols-${np}`;
-  ps.innerHTML = G.players.map((pl, idx) => {
-    const per = PERSONAS[pl.persona];
-    const activeCls = (G.phase !== 'OVER' && idx === me) ? 'active' : '';
-    const winCls = (G.winnerSeatId === idx) ? 'winner' : '';
-    const pct = Math.min(100, pl.score * 10);
-    return `
-      <div class="p-card ${activeCls} ${winCls}">
-        <div class="p-top">
-          <div class="p-name">
-            <span class="p-dot" style="background:${pl.color}"></span>
-            <span>P${idx+1} ${pl.name}</span>
-          </div>
-          <span class="p-tag ${per.tagClass}">${per.short}</span>
-        </div>
-        <div class="p-stats">
-          <span>🏆 ${pl.score} / 10</span>
-          <span style="color:#fbbf24;">🪙 ${pl.coins} / 5</span>
-        </div>
-        <div class="score-bar">
-          <div class="redline-tick"></div>
-          <div class="score-fill" style="width:${pct}%;background:${pl.color};"></div>
-        </div>
-      </div>`;
-  }).join('');
-
-  const s2Map = {};
-  const s4Targets = {};
-  if (isHumanTurn && G.phase === 'CHOOSE_S2') {
-    const ops = genOptsSim(cloneSimState(G), me, G.die);
-    for (const op of ops) {
-      if (!op.intu) s2Map[op.X] = op;
+  // ==================== 5. LIGHTWEIGHT BAYESIAN AI ====================
+  function cloneSimState(S) {
+    var slots = {
+      1: { owner: S.slots[1].owner, awk: S.slots[1].awk, sh: S.slots[1].sh },
+      2: { owner: S.slots[2].owner, awk: S.slots[2].awk, sh: S.slots[2].sh },
+      3: { owner: S.slots[3].owner, awk: S.slots[3].awk, sh: S.slots[3].sh },
+      4: { owner: S.slots[4].owner, awk: S.slots[4].awk, sh: S.slots[4].sh },
+      5: { owner: S.slots[5].owner, awk: S.slots[5].awk, sh: S.slots[5].sh },
+      6: { owner: S.slots[6].owner, awk: S.slots[6].awk, sh: S.slots[6].sh }
+    };
+    var n = S.players.length;
+    var players = new Array(n);
+    for (var i = 0; i < n; i++) {
+      var p = S.players[i];
+      players[i] = {
+        id: p.id,
+        coins: p.coins,
+        score: p.score,
+        have: [p.have[0], p.have[1], p.have[2], p.have[3]],
+        totalLoot: p.totalLoot,
+        contract: p.contract
+      };
     }
-  } else if (isHumanTurn && G.phase === 'CHOOSE_S4') {
-    if (s4SubMode === 'TARGET_SELECT') {
-      const sim = cloneSimState(G);
-      const allS4 = genS4Sim(sim, me, G.lastPush.X);
-      for (const a of allS4) {
-        if (a.type === 1 && a.card === s4PendingCard && a.copyCard === s4PendingCopy && a.tgt > 0) {
-          s4Targets[a.tgt] = a;
+    var roomLoot = {
+      1: S.roomLoot[1], 2: S.roomLoot[2], 3: S.roomLoot[3],
+      4: S.roomLoot[4], 5: S.roomLoot[5], 6: S.roomLoot[6]
+    };
+    return {
+      useVP: S.useVP,
+      useContracts: S.useContracts,
+      useRed: S.useRed,
+      useWild: S.useWild,
+      allContracts: S.allContracts,
+      target: S.target,
+      redThresh: S.redThresh,
+      redActive: S.redActive,
+      pool: S.pool,
+      posOf: S.posOf,
+      slots: slots,
+      roomLoot: roomLoot,
+      players: players
+    };
+  }
+
+  function simProgScore(S, pid) {
+    var p = S.players[pid];
+    if (!S.useVP && S.useContracts && p.contract) {
+      var matched = p.contract.tot - calcMiss(p.contract.req, p.have);
+      var ex = S.useWild ? calcExcess(p.contract.req, p.have) : 0;
+      var eff = Math.min(p.contract.tot, matched + (S.useWild ? 0.5 * ex : 0));
+      return 5.0 * eff / p.contract.tot;
+    }
+    var vpP = S.useVP ? (5.0 * p.score / S.target) : 0;
+    if (!S.useContracts || !p.contract) return vpP;
+    var m2 = p.contract.tot - calcMiss(p.contract.req, p.have);
+    var ex2 = S.useWild ? calcExcess(p.contract.req, p.have) : 0;
+    var eff2 = Math.min(p.contract.tot, m2 + (S.useWild ? 0.5 * ex2 : 0));
+    var conP = 5.0 * eff2 / p.contract.tot;
+    return Math.max(vpP, conP) + 0.25 * Math.min(vpP, conP);
+  }
+
+  function simRoomVal(S, pid, rm) {
+    var p = S.players[pid];
+    if (!S.useVP && S.useContracts && p.contract) {
+      if (S.roomLoot[rm] < 0) return 0.35;
+      var tp = S.roomLoot[rm];
+      if (p.have[tp] < p.contract.req[tp]) return 1.0;
+      if (S.useWild) {
+        var ex = calcExcess(p.contract.req, p.have);
+        return (ex % 2 === 1) ? 0.65 : 0.42;
+      }
+      return 0.05;
+    }
+    var base = simProgScore(S, pid);
+    var nextVP = S.useVP ? (5.0 * (p.score + roomVP(S, rm)) / S.target) : 0;
+    if (!S.useContracts || !p.contract || S.roomLoot[rm] < 0) {
+      return Math.max(0, nextVP - base);
+    }
+    var tp2 = S.roomLoot[rm];
+    var h = [p.have[0], p.have[1], p.have[2], p.have[3]];
+    h[tp2]++;
+    var m = p.contract.tot - calcMiss(p.contract.req, h);
+    var ex2 = S.useWild ? calcExcess(p.contract.req, h) : 0;
+    var eff = Math.min(p.contract.tot, m + (S.useWild ? 0.5 * ex2 : 0));
+    var nextCon = 5.0 * eff / p.contract.tot;
+    var nextProg = Math.max(nextVP, nextCon) + 0.25 * Math.min(nextVP, nextCon);
+    return Math.max(0, nextProg - base);
+  }
+
+  function simAward(S, pid, rm) {
+    var p = S.players[pid];
+    if (S.useVP) {
+      p.score += roomVP(S, rm);
+      if (S.useRed && !S.redActive && p.score >= S.redThresh) S.redActive = true;
+    }
+    if (S.useContracts && S.roomLoot[rm] >= 0) {
+      p.have[S.roomLoot[rm]]++;
+      p.totalLoot++;
+      S.roomLoot[rm] = -1;
+    }
+    return checkWinState(S, pid) !== null;
+  }
+
+  function simApplyS3(S, pid, opt) {
+    var p = S.players[pid];
+    p.coins -= opt.cost;
+    var sl = S.slots[opt.X];
+    if (sl.owner === pid && !sl.awk) {
+      if (sl.sh) { sl.sh = false; S.pool++; p.coins = Math.min(5, p.coins + 1); }
+      sl.awk = true;
+      return simAward(S, pid, opt.X);
+    }
+    if (sl.owner >= 0 && sl.owner !== pid && !sl.awk && sl.sh) {
+      S.pool++;
+      S.players[sl.owner].coins = Math.min(5, S.players[sl.owner].coins + 1);
+    }
+    S.slots[opt.X] = { owner: pid, awk: opt.intu, sh: false };
+    return opt.intu ? simAward(S, pid, opt.X) : false;
+  }
+
+  function simApplyS4(S, pid, act) {
+    if (act.type === 'END') return false;
+    if (act.type === 'RETREAT') {
+      S.slots[act.tgt] = { owner: -1, awk: false, sh: false };
+      return false;
+    }
+    var ec = act.copyCard || act.card;
+    if (ec === 2) {
+      S.pool--;
+      S.slots[act.tgt].sh = true;
+    } else if (ec === 3) {
+      var sl = S.slots[act.tgt];
+      if (sl.sh) { sl.sh = false; S.pool++; S.players[pid].coins = Math.min(5, S.players[pid].coins + 1); }
+      sl.awk = true;
+      return simAward(S, pid, act.tgt);
+    } else if (ec === 4) {
+      S.players[pid].coins = Math.min(5, S.players[pid].coins + 1);
+    } else if (ec === 5) {
+      var e = S.players[S.slots[act.tgt].owner];
+      if (e.coins > 0) {
+        e.coins--;
+        S.players[pid].coins = Math.min(5, S.players[pid].coins + 1);
+      }
+      S.slots[act.tgt] = { owner: pid, awk: false, sh: false };
+    } else if (ec === 6) {
+      S.slots[act.tgt] = { owner: pid, awk: false, sh: false };
+    }
+    return false;
+  }
+
+  function canWin1VP(S, o, D) {
+    if (!S.useVP) return false;
+    var p = S.players[o];
+    if (p.score < S.target - 4) return false;
+    var rooms = [];
+    if (!(S.slots[D].owner === o && S.slots[D].awk)) rooms.push(D);
+    if (p.coins >= 1) {
+      for (var X = 1; X <= 6; X++) {
+        if (X !== D && isRook(S.posOf, D, X) && !(S.slots[X].owner === o && S.slots[X].awk)) rooms.push(X);
+      }
+    }
+    for (var i = 0; i < rooms.length; i++) {
+      var r = rooms[i];
+      var promX = (S.slots[r].owner === o && !S.slots[r].awk);
+      var g = promX ? roomVP(S, r) : 0;
+      if (p.score + g >= S.target) return true;
+      if (r === 3) {
+        var rAct = S.useRed && (S.redActive || p.score + g >= S.redThresh);
+        for (var rm = 1; rm <= 6; rm++) {
+          if (rm !== 3 && S.slots[rm].owner === o && !S.slots[rm].awk) {
+            var vp2 = (rAct && ROOMS_META[rm].baseVP === 1) ? 2 : ROOMS_META[rm].baseVP;
+            if (p.score + g + vp2 >= S.target) return true;
+          }
         }
       }
-    } else if (s4SubMode === 'RETREAT_SELECT') {
-      for (let t = 1; t <= 6; t++) {
-        if (G.slots[t].owner === me && G.slots[t].awk) {
-          s4Targets[t] = { type: 2, card: t, copyCard: 0, tgt: t };
+    }
+    if (p.coins >= 3 && S.slots[D].owner !== o && !S.slots[D].awk) {
+      var gd = roomVP(S, D);
+      if (p.score + gd >= S.target) return true;
+      if (D === 3) {
+        var rAct2 = S.useRed && (S.redActive || p.score + gd >= S.redThresh);
+        for (var rm2 = 1; rm2 <= 6; rm2++) {
+          if (rm2 !== 3 && S.slots[rm2].owner === o && !S.slots[rm2].awk) {
+            var vp3 = (rAct2 && ROOMS_META[rm2].baseVP === 1) ? 2 : ROOMS_META[rm2].baseVP;
+            if (p.score + gd + vp3 >= S.target) return true;
+          }
         }
       }
     }
+    return false;
   }
 
-  const bg = document.getElementById('boardGrid');
-  bg.innerHTML = [1, 2, 3, 4, 5, 6].map(i => {
-    const sl = G.slots[i];
-    const vp = slotVP(G.redActive, i);
-    const boosted = G.redActive && BASE_PTS[i] === 1;
-    const isDie = G.die === i;
-    let occHtml = `<div class="occupant empty">空位</div>`;
-    if (sl.owner >= 0) {
-      const op = G.players[sl.owner];
-      const cls = sl.awk ? 'vet' : 'rookie';
-      const icon = sl.awk ? '👑 老手' : '🕶 菜鳥';
-      const shHtml = sl.sh ? `<span class="shield-pill">🛡+1幣</span>` : '';
-      const bgStyle = sl.awk ? `background:${op.color};color:#fff;` : `color:${op.color};border-color:${op.color};`;
-      occHtml = `<div class="occupant ${cls}" style="${bgStyle}"><span>P${sl.owner+1} ${icon}</span>${shHtml}</div>`;
-    }
-
-    let extraCls = isDie ? 'die-match' : '';
-    let clickAttr = '';
-    let tagHtml = '';
-    if (s2Map[i]) {
-      const op = s2Map[i];
-      extraCls += ' selectable';
-      clickAttr = `onclick="executePushS2(${i}, ${op.cost}, false)"`;
-      const isProm = (sl.owner === me && !sl.awk);
-      const actWord = isProm ? `升格+${vp}分` : (sl.owner >= 0 ? '踢退進駐' : '進駐');
-      tagHtml = `<div class="slot-action-tag ${op.cost===1?'cost1':''}">${op.cost===0?'0幣順推':'1幣改命'}·${actWord}</div>`;
-    } else if (s4Targets[i]) {
-      const act = s4Targets[i];
-      extraCls += (s4SubMode === 'RETREAT_SELECT') ? ' selectable-retreat' : ' selectable-s4';
-      clickAttr = `onclick='executeS4(${JSON.stringify(act)})'`;
-      const lbl = (s4SubMode === 'RETREAT_SELECT') ? '點此 0幣撤回' : '點此指定目標';
-      tagHtml = `<div class="slot-action-tag s4">${lbl}</div>`;
-    }
-
-    return `
-      <div class="slot ${extraCls}" ${clickAttr}>
-        <div>
-          <div class="slot-head">
-            <span class="slot-num">#${i} ${ROLE_INFO[i].name}${isDie ? ' 🎯' : ''}</span>
-            <span class="slot-vp ${boosted ? 'boosted' : ''}">+${vp}分</span>
-          </div>
-          <div class="slot-role">${ROLE_INFO[i].skill}：${ROLE_INFO[i].desc}</div>
-        </div>
-        <div>
-          ${occHtml}
-          ${tagHtml}
-        </div>
-      </div>`;
-  }).join('');
-
-  document.getElementById('turnOwnerTxt').textContent = `P${me+1} ${p.name}（${PERSONAS[p.persona].short}）`;
-  document.getElementById('dieFace').textContent = G.die ? G.die : '-';
-  document.getElementById('btnAdvisor').style.display = (isHumanTurn && G.phase === 'CHOOSE_S2') ? 'inline-block' : 'none';
-  if (!advisorOpen) document.getElementById('advisorBox').classList.remove('show');
-
-  const promptEl = document.getElementById('stagePrompt');
-  const btnsEl = document.getElementById('actionBtns');
-
-  if (G.phase === 'OVER') {
-    const wp = G.players[G.winnerSeatId];
-    promptEl.innerHTML = `🏆 <b>P${G.winnerSeatId+1} ${wp.name}（${PERSONAS[wp.persona].label}）</b> 已達 10 分獲勝！可點右上「📊 戰報」複製或下載完整數據。`;
-    btnsEl.innerHTML = `
-      <button class="primary" onclick="restartSameConfig()">🔄 原陣容再來一局</button>
-      <button class="success" onclick="openReport()">📊 查看與匯出戰報</button>
-      <button onclick="openSetup()">⚙️ 更換 AI 流派</button>`;
-  } else if (!isHumanTurn) {
-    promptEl.textContent = `🤖 P${me+1} ${p.name}（${PERSONAS[p.persona].label}）正在思考中...`;
-    btnsEl.innerHTML = `<button onclick="openSetup()">⚙️ 中途調整設定</button>`;
-  } else if (G.phase === 'ROLL') {
-    promptEl.textContent = `輪到你了！點擊「擲骰」開始本回合（目前 ${p.score} 分 / ${p.coins} 幣）。`;
-    btnsEl.innerHTML = `<button class="primary" onclick="startTurnRoll()">🎲 擲骰 (1d6)</button>`;
-  } else if (G.phase === 'CHOOSE_S2') {
-    const ops = genOptsSim(cloneSimState(G), me, G.die);
-    const hiOp = ops.find(o => o.intu);
-    promptEl.innerHTML = `你擲出 <b>${G.die} 點</b>。請直接點擊上方亮起格位（0 幣順推或 1 幣改命 ±1~${G.config.maxShift}），或從下方選擇休整${hiOp ? '／3 幣直覺' : ''}：`;
-    let bHtml = `<button class="gold" onclick="executeRest()">💤 休整 (+2 幣)</button>`;
-    if (hiOp) {
-      bHtml += `<button class="danger" onclick="executePushS2(${hiOp.X}, 3, true)">⚡ 3幣重金直覺 #${hiOp.X}（直接升格 +${slotVP(G.redActive, hiOp.X)}分）</button>`;
-    }
-    btnsEl.innerHTML = bHtml;
-    if (advisorOpen) renderAdvisor();
-  } else if (G.phase === 'CHOOSE_S4') {
-    renderS4Controls(me, promptEl, btnsEl);
-  }
-
-  const lb = document.getElementById('logBox');
-  lb.innerHTML = G.logs.map(l => `<div class="log-line ${l.cls}">${l.text}</div>`).join('');
-  lb.scrollTop = lb.scrollHeight;
-}
-
-function renderS4Controls(me, promptEl, btnsEl) {
-  const X = G.lastPush.X;
-  const sim = cloneSimState(G);
-  const allS4 = genS4Sim(sim, me, X);
-  const skillActs = allS4.filter(a => a.type === 1);
-  const retreatActs = allS4.filter(a => a.type === 2);
-
-  if (s4SubMode === 'TARGET_SELECT') {
-    const lbl = s4PendingCard === 1 ? `#1 借刀→#${s4PendingCopy}` : `#${s4PendingCard} ${ROLE_INFO[s4PendingCard].skill}`;
-    promptEl.innerHTML = `請點擊圖板上亮起橘框的格位，作為 <b>${lbl}</b> 的目標：`;
-    btnsEl.innerHTML = `<button onclick="s4SubMode=null;renderAll()">↩️ 返回重選</button>`;
-    return;
-  }
-  if (s4SubMode === 'RETREAT_SELECT') {
-    promptEl.innerHTML = `請點擊圖板上亮起紫框的<b>己方老手</b>，執行 0 幣戰術撤回：`;
-    btnsEl.innerHTML = `<button onclick="s4SubMode=null;renderAll()">↩️ 返回重選</button>`;
-    return;
-  }
-
-  promptEl.innerHTML = `階段 4（可選）：已推進 <b>#${X} ${ROLE_INFO[X].name}</b>，可選擇發動本格絕活、0 幣撤回任一己方老手，或結束回合：`;
-  let html = '';
-
-  if (X === 1) {
-    for (const sc of [2, 4, 5, 6]) {
-      const sub = skillActs.filter(a => a.copyCard === sc);
-      if (sub.length === 0) continue;
-      if (sc === 4) {
-        html += `<button class="gold" onclick='executeS4(${JSON.stringify(sub[0])})'>🗡️ #1 借 #4 洗錢 (+1幣)</button>`;
-      } else {
-        html += `<button class="primary" onclick="selectS4Target(1, ${sc})">🗡️ #1 借 #${sc} ${ROLE_INFO[sc].skill}（選目標）</button>`;
+  function canWin1Contract(S, o, D, reqC) {
+    var p = S.players[o];
+    if (calcEffMiss(reqC, p.have, S.useWild) > 2) return false;
+    var rooms = [];
+    if (!(S.slots[D].owner === o && S.slots[D].awk)) rooms.push(D);
+    if (p.coins >= 1) {
+      for (var X = 1; X <= 6; X++) {
+        if (X !== D && isRook(S.posOf, D, X) && !(S.slots[X].owner === o && S.slots[X].awk)) rooms.push(X);
       }
     }
-  } else if (skillActs.length > 0) {
-    if (X === 4) {
-      html += `<button class="gold" onclick='executeS4(${JSON.stringify(skillActs[0])})'>💰 發動 #4 洗錢 (+1幣)</button>`;
+    var testAfter = function (o1, o2) {
+      var h = [p.have[0], p.have[1], p.have[2], p.have[3]];
+      if (o1 > 0 && S.roomLoot[o1] >= 0) h[S.roomLoot[o1]]++;
+      if (o2 > 0 && S.roomLoot[o2] >= 0) h[S.roomLoot[o2]]++;
+      return calcEffMiss(reqC, h, S.useWild) === 0;
+    };
+    for (var i = 0; i < rooms.length; i++) {
+      var r = rooms[i];
+      var promX = (S.slots[r].owner === o && !S.slots[r].awk);
+      if (promX && testAfter(r, 0)) return true;
+      if (r === 3) {
+        for (var rm = 1; rm <= 6; rm++) {
+          if (rm !== 3 && S.slots[rm].owner === o && !S.slots[rm].awk) {
+            if (testAfter(promX ? 3 : 0, rm)) return true;
+          }
+        }
+      }
+    }
+    if (p.coins >= 3 && S.slots[D].owner !== o && !S.slots[D].awk) {
+      if (testAfter(D, 0)) return true;
+      if (D === 3) {
+        for (var rm2 = 1; rm2 <= 6; rm2++) {
+          if (rm2 !== 3 && S.slots[rm2].owner === o && !S.slots[rm2].awk) {
+            if (testAfter(3, rm2)) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  function inferPosterior(S, me, o) {
+    var list = S.allContracts;
+    var len = list.length;
+    if (len === 0) return [];
+    var probs = new Array(len).fill(0);
+    var myIdx = S.players[me].contract ? S.players[me].contract.idx : -1;
+    var op = S.players[o];
+    var sum = 0;
+    for (var k = 0; k < len; k++) {
+      if (k === myIdx) continue;
+      var req = list[k].req;
+      if (calcEffMiss(req, op.have, S.useWild) === 0) continue;
+      var matched = 0, ex = 0;
+      for (var t = 0; t < 4; t++) {
+        matched += Math.min(op.have[t], req[t]);
+        if (op.have[t] > req[t]) ex += (op.have[t] - req[t]);
+      }
+      var rSig = 0;
+      for (var rm = 1; rm <= 6; rm++) {
+        if (S.slots[rm].owner === o && !S.slots[rm].awk && S.roomLoot[rm] >= 0) {
+          if (op.have[S.roomLoot[rm]] < req[S.roomLoot[rm]]) rSig += 0.5;
+        }
+      }
+      var exPenalty = S.useWild ? 0.65 : 1.15;
+      var w = Math.exp(1.25 * matched - exPenalty * ex + rSig);
+      probs[k] = w;
+      sum += w;
+    }
+    if (sum <= 0) {
+      for (var k2 = 0; k2 < len; k2++) probs[k2] = 1 / len;
     } else {
-      html += `<button class="primary" onclick="selectS4Target(${X}, 0)">✨ 發動 #${X} ${ROLE_INFO[X].skill}（選目標）</button>`;
+      for (var k3 = 0; k3 < len; k3++) probs[k3] /= sum;
+    }
+    return probs;
+  }
+
+  function getAIStrat(ctrl) {
+    if (ctrl === 'pro') {
+      return {
+        w_prog: 20, w_opp: 3, w_coin: 4.8, w_ocoin: 1.0, w_ready: 12.0,
+        w_basic: 4.0, w_ebasic: 2.3, w_shield: 2.4, w_awk: 0.3, w_eawk: 0.3,
+        w_self: 15.0, w_threat: 56.0, noise: 0.15, restScale: 0.45,
+        seatWeighted: true, antiSteal: true, useBayes: true
+      };
+    }
+    return {
+      w_prog: 20, w_opp: 3, w_coin: 1.2, w_ocoin: 0.45, w_ready: 3.0,
+      w_basic: 3.2, w_ebasic: 2.2, w_shield: 1.7, w_awk: 0.3, w_eawk: 0.3,
+      w_self: 7.0, w_threat: 30.0, noise: 1.2, restScale: 1.0,
+      seatWeighted: false, antiSteal: false, useBayes: false
+    };
+  }
+
+  function evalAILeaf(S, me, P) {
+    if (checkWinState(S, me)) return 1e9;
+    var mp = S.players[me];
+    var n = S.players.length;
+    var v = P.w_prog * simProgScore(S, me) + P.w_coin * mp.coins;
+    var remVP = S.useVP ? Math.ceil(Math.max(0, S.target - mp.score) / 2) : 99;
+    var remCon = (S.useContracts && mp.contract) ? calcEffMiss(mp.contract.req, mp.have, S.useWild) : 99;
+    if (mp.coins >= 3 && Math.min(remVP, remCon) <= 1) v += P.w_ready;
+
+    var oppProbs = {};
+    for (var o = 0; o < n; o++) {
+      if (o === me) continue;
+      var dist = (o - me + n) % n;
+      var sm = (P.seatWeighted && dist === 1) ? 1.35 : 1.0;
+      var oppVP = S.useVP ? (5.0 * S.players[o].score / S.target) : 0;
+      if (S.useContracts && P.useBayes && S.allContracts.length > 0) {
+        oppProbs[o] = inferPosterior(S, me, o);
+        var expCon = 0;
+        for (var k = 0; k < S.allContracts.length; k++) {
+          if (oppProbs[o][k] > 1e-4) {
+            var c = S.allContracts[k];
+            var m = c.tot - calcMiss(c.req, S.players[o].have);
+            var ex = S.useWild ? calcExcess(c.req, S.players[o].have) : 0;
+            var eff = Math.min(c.tot, m + (S.useWild ? 0.5 * ex : 0));
+            expCon += oppProbs[o][k] * (5.0 * eff / c.tot);
+          }
+        }
+        var oppP = S.useVP ? (Math.max(oppVP, expCon) + 0.25 * Math.min(oppVP, expCon)) : expCon;
+        v -= sm * (P.w_opp * oppP + P.w_ocoin * S.players[o].coins);
+      } else {
+        var oppP2 = S.useVP ? oppVP : (5.0 * Math.min(4, S.players[o].totalLoot) / 4.0);
+        v -= sm * (P.w_opp * oppP2 + P.w_ocoin * S.players[o].coins);
+      }
+    }
+
+    for (var rm = 1; rm <= 6; rm++) {
+      var sl = S.slots[rm];
+      if (sl.owner < 0) continue;
+      if (sl.owner === me) {
+        var rv = simRoomVal(S, me, rm);
+        v += sl.awk
+          ? (P.antiSteal ? (mp.coins > 0 ? -1.4 : -0.3) : P.w_awk)
+          : (P.w_basic * rv + (sl.sh ? P.w_shield : 0));
+      } else {
+        var dist2 = (sl.owner - me + n) % n;
+        var sm2 = (P.seatWeighted && dist2 === 1) ? 1.35 : 1.0;
+        var er = S.useVP ? (5.0 * roomVP(S, rm) / S.target) : 0.45;
+        if (S.useContracts && P.useBayes && S.roomLoot[rm] >= 0 && oppProbs[sl.owner]) {
+          var pNeed = 0;
+          var tp = S.roomLoot[rm];
+          for (var k2 = 0; k2 < S.allContracts.length; k2++) {
+            if (oppProbs[sl.owner][k2] > 1e-4 && S.players[sl.owner].have[tp] < S.allContracts[k2].req[tp]) {
+              pNeed += oppProbs[sl.owner][k2];
+            }
+          }
+          er += (S.useVP ? 0.45 : 0.85) * pNeed;
+        }
+        v -= sm2 * (sl.awk ? P.w_eawk : (P.w_ebasic * er - (sl.sh ? 0.3 * P.w_shield : 0)));
+      }
+    }
+
+    var pw = 0;
+    for (var d = 1; d <= 6; d++) {
+      if (canWin1VP(S, me, d) || (S.useContracts && mp.contract && canWin1Contract(S, me, d, mp.contract.req))) {
+        pw++;
+      }
+    }
+    v += P.w_self * (pw / 6);
+
+    var psafe = 1.0, wt = 0;
+    for (var o2 = 0; o2 < n; o2++) {
+      if (o2 === me) continue;
+      var pwin = 0;
+      for (var d2 = 1; d2 <= 6; d2++) {
+        if (canWin1VP(S, o2, d2)) { pwin += 1 / 6; continue; }
+        if (S.useContracts && P.useBayes && oppProbs[o2] && S.players[o2].totalLoot >= 2) {
+          var pConD = 0;
+          for (var k3 = 0; k3 < S.allContracts.length; k3++) {
+            if (oppProbs[o2][k3] >= 0.015 && canWin1Contract(S, o2, d2, S.allContracts[k3].req)) {
+              pConD += oppProbs[o2][k3];
+            }
+          }
+          pwin += pConD / 6;
+        }
+      }
+      if (pwin <= 0) continue;
+      if (!P.seatWeighted) {
+        psafe *= (1 - pwin);
+      } else {
+        var dist3 = (o2 - me + n) % n;
+        var disc = dist3 === 1 ? 1.0 : (dist3 === 2 ? 0.8 : 0.65);
+        psafe *= (1 - pwin * disc);
+        if (dist3 === 1) wt += pwin * 14.0;
+      }
+    }
+    return v - P.w_threat * (1 - psafe) - wt;
+  }
+
+  function chooseAIPlan(S, me, D, ctrl) {
+    var P = getAIStrat(ctrl);
+    var ops = getLegalStep2Options(S, me, D);
+    var mp = S.players[me];
+    var remVP = S.useVP ? Math.ceil(Math.max(0, S.target - mp.score) / 2) : 99;
+    var remCon = (S.useContracts && mp.contract) ? calcEffMiss(mp.contract.req, mp.have, S.useWild) : 99;
+    var baseRest = (mp.coins >= 2 && Math.min(remVP, remCon) >= 2) ? -3.2 : (mp.coins >= 4 ? -4.5 : -0.8);
+    var rp = baseRest * P.restScale;
+
+    var Ur = cloneSimState(S);
+    Ur.players[me].coins = Math.min(5, Ur.players[me].coins + 2);
+    var best = evalAILeaf(Ur, me, P) + rp + (Math.random() * 2 - 1) * P.noise;
+    var bestPlan = { rest: true, opt: null, act: null };
+
+    for (var i = 0; i < ops.length; i++) {
+      var op = ops[i];
+      var T = cloneSimState(S);
+      if (simApplyS3(T, me, op)) return { rest: false, opt: op, act: null };
+      var acts = getLegalStep4Actions(T, me, op.X);
+      for (var j = 0; j < acts.length; j++) {
+        var a = acts[j];
+        var U = cloneSimState(T);
+        if (simApplyS4(U, me, a)) return { rest: false, opt: op, act: a };
+        var sc = evalAILeaf(U, me, P) + (Math.random() * 2 - 1) * P.noise;
+        if (sc > best) {
+          best = sc;
+          bestPlan = { rest: false, opt: op, act: a };
+        }
+      }
+    }
+    return bestPlan;
+  }
+
+  function runAITurnDecision() {
+    if (!G || G.phase !== 'CHOOSE' || G.paused) return;
+    var pid = G.turnIdx;
+    var p = G.players[pid];
+    var plan = chooseAIPlan(G, pid, G.dice, p.ctrl);
+    if (plan.rest) {
+      executeRest();
+    } else {
+      executeStep2Opt(plan.opt);
+      if (G && G.phase === 'STEP4' && !G.paused) {
+        var chosenAct = plan.act || { type: 'END', card: 0, copyCard: 0, tgt: 0 };
+        AI_TIMER = setTimeout(function () {
+          executeStep4Action(chosenAct);
+        }, G.cfg.speed);
+      }
     }
   }
 
-  if (retreatActs.length > 0) {
-    html += `<button style="background:#581c87;border-color:#a855f7;" onclick="s4SubMode='RETREAT_SELECT';renderAll()">↩️ 0幣撤回己方老手</button>`;
+  // ==================== 6. UI RENDERING ====================
+  function renderAll() {
+    if (!G) return;
+    renderHeaderPills();
+    renderWinnerBanner();
+    renderTurnBanner();
+    renderBoard();
+    renderPlayers();
+    renderLog();
+
+    document.getElementById('btnUndo').disabled = UNDO_STACK.length === 0;
+    var pauseBtn = document.getElementById('btnPauseTimer');
+    pauseBtn.disabled = G.phase === 'OVER';
+    pauseBtn.classList.toggle('active-toggle', G.paused);
+    pauseBtn.textContent = G.paused ? '▶️ 繼續計時' : '⏸️ 暫停計時';
+    document.getElementById('pauseNotice').classList.toggle('show', G.paused && G.phase !== 'OVER');
+
+    var pkBtn = document.getElementById('btnPeekAI');
+    pkBtn.style.display = G.useContracts ? '' : 'none';
+    pkBtn.classList.toggle('active-toggle', PEEK_AI);
+    pkBtn.textContent = PEEK_AI ? '👁️ 已偷看AI委託' : '👁️ 偷看AI委託';
   }
-  html += `<button onclick='executeS4({type:0,card:0,copyCard:0,tgt:0})'>⏭️ 結束回合</button>`;
-  btnsEl.innerHTML = html;
-}
 
-function selectS4Target(card, copyCard) {
-  s4PendingCard = card;
-  s4PendingCopy = copyCard;
-  s4SubMode = 'TARGET_SELECT';
-  renderAll();
-}
-
-function toggleAdvisor() {
-  advisorOpen = !advisorOpen;
-  if (advisorOpen) renderAdvisor();
-  else document.getElementById('advisorBox').classList.remove('show');
-}
-
-function renderAdvisor() {
-  const box = document.getElementById('advisorBox');
-  if (!G || G.phase !== 'CHOOSE_S2') { box.classList.remove('show'); return; }
-  const me = G.activeSeat;
-  const rBase = chooseAIPlan(G, me, G.die, 'E_BASE', true);
-  const rCoin = chooseAIPlan(G, me, G.die, 'E_COIN', true);
-  const rApex = chooseAIPlan(G, me, G.die, 'E_APEX', true);
-  box.innerHTML = `
-    <div style="font-weight:800;margin-bottom:4px;">🧠 專家流派即時透視（針對目前骰點 ${G.die}）</div>
-    • <b>終極大師 (E_APEX)</b>：${describePlan(rApex.plan, G)}${rApex.winNow ? ' 🔥必殺' : ''}<br>
-    • <b>控幣蓄力 (E_COIN)</b>：${describePlan(rCoin.plan, G)}${rCoin.winNow ? ' 🔥必殺' : ''}<br>
-    • <b>平衡專家 (E_BASE)</b>：${describePlan(rBase.plan, G)}${rBase.winNow ? ' 🔥必殺' : ''}
-  `;
-  box.classList.add('show');
-}
-
-// ============================================================================
-// SETUP & REPORT MODALS
-// ============================================================================
-function openSetup() {
-  document.getElementById('cfgPlayers').value = String(cfg.numPlayers);
-  document.getElementById('cfgShift').value = String(cfg.maxShift);
-  document.getElementById('cfgHI').value = cfg.allowHI ? '1' : '0';
-  document.getElementById('cfgSpeed').value = String(cfg.aiSpeed);
-  renderSeatConfig();
-  document.getElementById('setupModal').classList.add('show');
-}
-function closeSetup() { document.getElementById('setupModal').classList.remove('show'); }
-
-function renderSeatConfig() {
-  const np = parseInt(document.getElementById('cfgPlayers').value, 10);
-  const list = document.getElementById('seatConfigList');
-  const keys = ['HUMAN', 'E_BASE', 'E_COIN', 'E_GRAND', 'E_APEX', 'E_RUSH', 'BALANCED'];
-  let html = '';
-  for (let i = 0; i < np; i++) {
-    const cur = cfg.seats[i] || 'E_BASE';
-    const opts = keys.map(k => `<option value="${k}" ${cur === k ? 'selected' : ''}>${PERSONAS[k].label}</option>`).join('');
-    html += `
-      <div class="seat-row">
-        <span style="color:${SEAT_DEFAULTS[i].color};">Seat ${i+1} ${SEAT_DEFAULTS[i].name}</span>
-        <select id="seatSel_${i}">${opts}</select>
-      </div>`;
+  function renderHeaderPills() {
+    document.getElementById('headerModeTag').textContent = getModeLabel(G.cfg.mode, G.useWild);
+    var el = document.getElementById('statusPills');
+    var timerCls = G.paused ? 'pill timer-pill timer-paused' : 'pill timer-pill';
+    var pills = [
+      '<span class="' + timerCls + '" id="timerPill">' + (G.paused ? '⏸️ ' : '⏱️ ') + formatMMSS(G.elapsedMs) + '</span>',
+      '<span class="pill">第 ' + G.round + ' 輪</span>',
+      '<span class="pill">🛡️ 公會護身符 ' + G.pool + '/6</span>'
+    ];
+    if (G.useVP) {
+      if (G.useRed) {
+        pills.push(G.redActive
+          ? '<span class="pill red-on">🔥 7分紅線已啟動（全 +2）</span>'
+          : '<span class="pill">紅線門檻：7 分</span>');
+      } else {
+        pills.push('<span class="pill">無紅線模式</span>');
+      }
+    }
+    if (G.useContracts) {
+      pills.push('<span class="pill">💎 寶物牌庫剩 ' + G.deck.length + '</span>');
+      if (G.useWild) {
+        pills.push('<span class="pill wild-on">♻️ 2換1黑市開啟</span>');
+      } else if (!G.useVP) {
+        pills.push('<span class="pill">🔒 純寶物・嚴格模式</span>');
+      }
+    }
+    el.innerHTML = pills.join('');
   }
-  list.innerHTML = html;
-}
 
-function applyPreset(kind) {
-  const np = parseInt(document.getElementById('cfgPlayers').value, 10);
-  const map = {
-    BASE:     ['HUMAN', 'E_BASE', 'E_BASE', 'E_BASE'],
-    COIN:     ['HUMAN', 'E_COIN', 'E_COIN', 'E_COIN'],
-    GRAND:    ['HUMAN', 'E_GRAND', 'E_GRAND', 'E_GRAND'],
-    APEX:     ['HUMAN', 'E_APEX', 'E_APEX', 'E_APEX'],
-    MIX:      ['HUMAN', 'E_BASE', 'E_COIN', 'E_APEX'],
-    BALANCED: ['HUMAN', 'BALANCED', 'BALANCED', 'BALANCED'],
-    SPECTATE: ['E_BASE', 'E_COIN', 'E_GRAND', 'E_APEX']
-  }[kind];
-  for (let i = 0; i < np; i++) {
-    const el = document.getElementById(`seatSel_${i}`);
-    if (el) el.value = map[i];
+  function renderWinnerBanner() {
+    var el = document.getElementById('winnerBanner');
+    if (G.phase !== 'OVER') {
+      el.classList.remove('show');
+      return;
+    }
+    var w = G.players[G.winner];
+    var wtText = '戰利品率先達到 10 分';
+    if (G.winType === 'BOTH') {
+      wtText = '雙條件同時達標（10 戰利品 ＋ 秘密委託單）';
+    } else if (G.winType === 'CON_WILD' && w.contract) {
+      wtText = '秘密委託＋黑市折抵（2換1）達標（' + w.contract.code + ' ' + w.contract.title + '）';
+    } else if (G.winType === 'CON' && w.contract) {
+      wtText = '秘密委託直接達標（' + w.contract.code + ' ' + w.contract.title + '）';
+    }
+
+    var avgRoundMs = G.round > 0 ? Math.round(G.elapsedMs / G.round) : 0;
+    var avgTurnSec = G.stats.turns > 0 ? (G.elapsedMs / 1000 / G.stats.turns).toFixed(1) : '0.0';
+
+    el.classList.add('show');
+    el.innerHTML =
+      '<h2>🏆 頭號大盜誕生：' + escapeHtml(getPlayerIconLabel(w)) + '！</h2>' +
+      '<p><strong>獲勝方式</strong>：' + wtText + '（第 ' + G.round + ' 輪終局' + (G.useContracts ? '，全場已自動公開各幫秘密委託單' : '') + '）</p>' +
+      '<p><strong>對局耗時</strong>：總耗時 ' + formatDurationText(G.elapsedMs) + '（平均每輪 ' + formatDurationText(avgRoundMs) + ' ／ 平均每動 ' + avgTurnSec + ' 秒）</p>' +
+      '<p><strong>本局統計</strong>：買情報 ' + G.stats.shifts + ' 次 ／ 打通關 ' + G.stats.hiUsed + ' 次 ／ 避風頭 ' + G.stats.rests + ' 次 ／ #3 開鎖 ' + G.stats.c3Assists + ' 次 ／ 見好就收 ' + G.stats.retreats + ' 次</p>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button class="gold" data-action="restart-same">🔄 同設定再來一局</button>' +
+        '<button data-action="open-setup">⚙️ 切換變體開新局</button>' +
+        '<button data-action="export-md">📥 匯出本局戰報 (.md)</button>' +
+      '</div>';
   }
-}
 
-function startFromSetup() {
-  const np = parseInt(document.getElementById('cfgPlayers').value, 10);
-  cfg.numPlayers = np;
-  cfg.maxShift = parseInt(document.getElementById('cfgShift').value, 10);
-  cfg.allowHI = document.getElementById('cfgHI').value === '1';
-  cfg.aiSpeed = parseInt(document.getElementById('cfgSpeed').value, 10);
-  cfg.seats = [];
-  for (let i = 0; i < np; i++) {
-    cfg.seats.push(document.getElementById(`seatSel_${i}`).value);
+  function renderTurnBanner() {
+    var p = G.players[G.turnIdx];
+    var banner = document.getElementById('turnBanner');
+    banner.style.borderLeftColor = p.gang.color;
+
+    var isHuman = p.ctrl === 'human' && G.phase !== 'OVER';
+    var progressTag = G.useVP ? (' ｜ 🏆 ' + p.score + '/10') : (' ｜ 📦 已收 ' + p.totalLoot + ' 件');
+    document.getElementById('turnWho').innerHTML =
+      '<span style="color:' + p.gang.color + '">' + escapeHtml(getPlayerIconLabel(p)) + '</span>' +
+      '<span class="p-type">' + (p.ctrl === 'human' ? '人類操作' : (p.ctrl === 'pro' ? '專家 AI 思考中' : '中階 AI 思考中')) + '</span>' +
+      '<span style="font-size:13px;color:var(--muted);">💰 ' + p.coins + '/5' + progressTag + '</span>';
+
+    var steps = [
+      { id: 'ROLL', lbl: '1.擲骰' },
+      { id: 'CHOOSE', lbl: '2-3.行動進點' },
+      { id: 'STEP4', lbl: '4.絕活／撤回／結束' }
+    ];
+    document.getElementById('stepTrack').innerHTML = steps.map(function (s) {
+      return '<span class="step-chip ' + (G.phase === s.id ? 'active' : '') + '">' + s.lbl + '</span>';
+    }).join('');
+
+    var promptEl = document.getElementById('promptLine');
+    var bar = document.getElementById('actionBar');
+
+    if (G.phase === 'OVER') {
+      promptEl.textContent = '本局已結束，可查看各幫派最終成績或直接再來一局。';
+      bar.innerHTML = '';
+      return;
+    }
+    if (!isHuman) {
+      promptEl.textContent = G.phase === 'ROLL'
+        ? (getPlayerLabel(p) + ' 準備擲骰...')
+        : ('骰出 ' + G.dice + ' 點，' + getPlayerLabel(p) + ' 正在評估路線...');
+      bar.innerHTML = '';
+      return;
+    }
+
+    if (G.phase === 'ROLL') {
+      promptEl.textContent = '輪到你！請擲出六面骰決定本回合起點。';
+      bar.innerHTML = '<button class="primary" data-action="roll-dice">🎲 擲骰定起點</button>';
+      return;
+    }
+
+    if (G.phase === 'CHOOSE') {
+      var ops = getLegalStep2Options(G, p.id, G.dice);
+      var directOp = ops.find(function (o) { return o.cost === 0; });
+      var hiOp = ops.find(function (o) { return o.intu; });
+      var intelOps = ops.filter(function (o) { return o.cost === 1; });
+
+      promptEl.innerHTML = '擲出 <strong>🎲 ' + G.dice + ' 點（#' + G.dice + ' ' + ROOMS_META[G.dice].place + '）</strong>：請直接點選下方高亮房間，或使用行動按鈕。';
+
+      var html = '';
+      if (directOp) {
+        var isProm = G.slots[G.dice].owner === p.id && !G.slots[G.dice].awk;
+        html += '<button class="ok" data-action="step2" data-room="' + G.dice + '" data-cost="0" data-intu="0">0幣 隨便派 #' + G.dice + '（' + (isProm ? '升格老手' : '菜鳥進點') + '）</button>';
+      } else {
+        html += '<button disabled>#' + G.dice + ' 自家老手佔點（不可進）</button>';
+      }
+
+      if (intelOps.length > 0) {
+        html += '<span style="font-size:12px;color:var(--intel);font-weight:700;padding:6px 9px;background:var(--intel-soft);border-radius:7px;">-1幣 買情報：點藍框房 (' + intelOps.map(function (o) { return '#' + o.X; }).join(' / ') + ')</span>';
+      }
+
+      if (hiOp) {
+        html += '<button class="danger" data-action="step2" data-room="' + G.dice + '" data-cost="3" data-intu="1">-3幣 打通關 #' + G.dice + '（直接老手）</button>';
+      } else {
+        html += '<button class="danger" disabled>-3幣 打通關（不可用）</button>';
+      }
+
+      html += '<button class="gold" data-action="rest">+2幣 避風頭（不派人結束）</button>';
+      bar.innerHTML = html;
+      return;
+    }
+
+    if (G.phase === 'STEP4') {
+      var acts = getLegalStep4Actions(G, p.id, G.pushedRoom);
+      var skillActs = acts.filter(function (a) { return a.type === 'SKILL'; });
+      var retActs = acts.filter(function (a) { return a.type === 'RETREAT'; });
+      var rm = G.pushedRoom;
+      var meta = ROOMS_META[rm];
+
+      if (UI_STATE.step4Mode === 'retreat') {
+        promptEl.textContent = '【見好就收】請點選要撤回接應車的自家老手房間（戰利品與已收寶物不扣，本回合不發絕活）：';
+        bar.innerHTML = retActs.map(function (a) {
+          return '<button class="gold" data-action="step4-retreat" data-room="' + a.tgt + '">撤回 #' + a.tgt + ' ' + ROOMS_META[a.tgt].role + '</button>';
+        }).join('') + '<button data-action="step4-back">← 返回三選一</button>';
+        return;
+      }
+
+      if (rm === 1 && UI_STATE.step4Mode === 'skill') {
+        var borrowable = [];
+        skillActs.forEach(function (a) {
+          if (borrowable.indexOf(a.copyCard) === -1) borrowable.push(a.copyCard);
+        });
+        if (!UI_STATE.borrowSkill) {
+          promptEl.textContent = '【借刀】請選擇要借用哪一名敵方在場手下的絕活：';
+          bar.innerHTML = borrowable.map(function (sc) {
+            return '<button class="intel" data-action="pick-borrow" data-sc="' + sc + '">借 #' + sc + ' ' + ROOMS_META[sc].role + '【' + ROOMS_META[sc].skill + '】</button>';
+          }).join('') + '<button data-action="step4-back">← 返回三選一</button>';
+          return;
+        }
+        var scCur = UI_STATE.borrowSkill;
+        var targets = skillActs.filter(function (a) { return a.copyCard === scCur; });
+        promptEl.textContent = '【借刀 → #' + scCur + ' ' + ROOMS_META[scCur].skill + '】請點選盤面金框目標房間：';
+        bar.innerHTML = targets.map(function (a) {
+          return '<button class="gold" data-action="step4-skill" data-card="1" data-cc="' + scCur + '" data-room="' + a.tgt + '">目標 #' + a.tgt + ' ' + ROOMS_META[a.tgt].role + '</button>';
+        }).join('') + '<button data-action="borrow-back">← 換借別張</button>';
+        return;
+      }
+
+      if (UI_STATE.step4Mode === 'skill' && rm !== 1) {
+        promptEl.textContent = '【#' + rm + ' ' + meta.role + '・' + meta.skill + '】請點選盤面金框目標房間（或下方按鈕）：';
+        bar.innerHTML = skillActs.map(function (a) {
+          return '<button class="gold" data-action="step4-skill" data-card="' + rm + '" data-cc="0" data-room="' + a.tgt + '">目標 #' + a.tgt + ' ' + ROOMS_META[a.tgt].role + '</button>';
+        }).join('') + '<button data-action="step4-back">← 返回三選一</button>';
+        return;
+      }
+
+      promptEl.innerHTML = '回合最後階段（三選一）：發動 <strong>#' + rm + ' ' + meta.role + '【' + meta.skill + '】</strong>、<strong>【見好就收】</strong>撤回老手，或直接結束回合。';
+      var html4 = '';
+      if (skillActs.length > 0) {
+        html4 += '<button class="primary" data-action="enter-skill">✨ 發絕活：#' + rm + ' ' + meta.skill + '</button>';
+      } else {
+        html4 += '<button class="primary" disabled>✨ #' + rm + ' ' + meta.skill + '（無合法目標）</button>';
+      }
+      if (retActs.length > 0) {
+        html4 += '<button class="gold" data-action="enter-retreat">🚗 見好就收（撤回老手）</button>';
+      } else {
+        html4 += '<button class="gold" disabled>🚗 見好就收（場上無自家老手）</button>';
+      }
+      html4 += '<button data-action="step4-end">⏭️ 直接結束回合</button>';
+      bar.innerHTML = html4;
+    }
   }
-  closeSetup();
-  restartSameConfig();
-}
 
-function restartSameConfig() {
-  if (aiTimer) clearTimeout(aiTimer);
-  G = createInitialState(cfg);
-  const ver = `V14_SELF_W${cfg.maxShift}_MIRROR_C2_2A1_B1${cfg.allowHI?'':'_NOHI'}`;
-  addLog(`[R1-T0] 開局【${ver}】${cfg.numPlayers}P｜W${cfg.maxShift}(±1~${cfg.maxShift})｜3幣直覺:${cfg.allowHI?'開':'關'}｜#2A1護航賞金｜7分紅線`);
-  renderAll();
-  if (G.players[0].persona !== 'HUMAN') {
-    aiTimer = setTimeout(() => startTurnRoll(), 350);
+  function renderBoard() {
+    var grid = document.getElementById('mansionGrid');
+    document.getElementById('boardTitle').textContent = G.cfg.layout === 'random'
+      ? '豪宅 2×3 平面圖（附錄一：隨機排列・十字買情報）'
+      : '豪宅 2×3 平面圖（固定排列・十字買情報）';
+
+    var curP = G.players[G.turnIdx];
+    var isHuman = curP.ctrl === 'human' && G.phase !== 'OVER';
+    var step2Ops = (isHuman && G.phase === 'CHOOSE') ? getLegalStep2Options(G, curP.id, G.dice) : [];
+    var step4Acts = (isHuman && G.phase === 'STEP4') ? getLegalStep4Actions(G, curP.id, G.pushedRoom) : [];
+
+    var humans = G.players.filter(function (p) { return p.ctrl === 'human'; });
+    var activeHumanForHint = (curP.ctrl === 'human' && !UI_STATE.hiddenContracts[curP.id])
+      ? curP
+      : (humans.length === 1 ? humans[0] : null);
+
+    var html = '';
+    for (var i = 0; i < G.boardOrder.length; i++) {
+      var rm = G.boardOrder[i];
+      var meta = ROOMS_META[rm];
+      var sl = G.slots[rm];
+      var vp = roomVP(G, rm);
+      var isRedBoosted = G.useVP && G.useRed && G.redActive && meta.baseVP === 1;
+
+      var classes = ['room'];
+      if (G.dice === rm) classes.push('has-dice');
+
+      var actionTagHtml = '';
+      var dataAttrs = '';
+
+      if (isHuman && G.phase === 'CHOOSE') {
+        var opDirect = step2Ops.find(function (o) { return o.X === rm && o.cost === 0; });
+        var opIntel = step2Ops.find(function (o) { return o.X === rm && o.cost === 1; });
+        if (opDirect) {
+          classes.push('hl-direct', 'clickable');
+          var isProm = sl.owner === curP.id && !sl.awk;
+          actionTagHtml = '<div class="room-action-tag tag-direct">👆 點擊：0幣' + (isProm ? '升格老手' : '隨便派') + '</div>';
+          dataAttrs = 'data-action="step2" data-room="' + rm + '" data-cost="0" data-intu="0"';
+        } else if (opIntel) {
+          classes.push('hl-intel', 'clickable');
+          var isProm2 = sl.owner === curP.id && !sl.awk;
+          actionTagHtml = '<div class="room-action-tag tag-intel">👆 點擊：-1幣買情報' + (isProm2 ? '(升格)' : '') + '</div>';
+          dataAttrs = 'data-action="step2" data-room="' + rm + '" data-cost="1" data-intu="0"';
+        } else if (sl.owner === curP.id && sl.awk) {
+          classes.push('hl-blocked');
+          actionTagHtml = '<div class="room-action-tag tag-block">🚫 自家老手佔點</div>';
+        } else if (rm !== G.dice && !isRook(G.posOf, G.dice, rm)) {
+          classes.push('hl-diag');
+          actionTagHtml = '<div class="room-action-tag tag-diag">⊘ 斜向不可進</div>';
+        } else if (rm !== G.dice && curP.coins < 1) {
+          classes.push('hl-diag');
+          actionTagHtml = '<div class="room-action-tag tag-diag">經費不足 (-1幣)</div>';
+        }
+      } else if (isHuman && G.phase === 'STEP4') {
+        if (UI_STATE.step4Mode === 'retreat') {
+          var ra = step4Acts.find(function (a) { return a.type === 'RETREAT' && a.tgt === rm; });
+          if (ra) {
+            classes.push('hl-skill', 'clickable');
+            actionTagHtml = '<div class="room-action-tag tag-skill">👆 點擊撤回接應車</div>';
+            dataAttrs = 'data-action="step4-retreat" data-room="' + rm + '"';
+          }
+        } else if (UI_STATE.step4Mode === 'skill') {
+          var sa = null;
+          if (G.pushedRoom === 1 && UI_STATE.borrowSkill) {
+            sa = step4Acts.find(function (a) { return a.type === 'SKILL' && a.copyCard === UI_STATE.borrowSkill && a.tgt === rm; });
+          } else if (G.pushedRoom !== 1) {
+            sa = step4Acts.find(function (a) { return a.type === 'SKILL' && a.tgt === rm; });
+          }
+          if (sa) {
+            classes.push('hl-skill', 'clickable');
+            actionTagHtml = '<div class="room-action-tag tag-skill">👆 點擊發動絕活目標</div>';
+            dataAttrs = 'data-action="step4-skill" data-card="' + sa.card + '" data-cc="' + sa.copyCard + '" data-room="' + sa.tgt + '"';
+          }
+        }
+      }
+
+      var treasureHtml = '';
+      if (G.useContracts && G.roomLoot[rm] >= 0) {
+        var tr = TREASURES[G.roomLoot[rm]];
+        var badge = '';
+        if (activeHumanForHint && activeHumanForHint.contract) {
+          if (activeHumanForHint.have[tr.id] < activeHumanForHint.contract.req[tr.id]) {
+            badge = '<span class="need-star">★ 委託需要</span>';
+          } else if (G.useWild) {
+            badge = '<span class="wild-hint">♻️ 可湊2換1</span>';
+          }
+        }
+        treasureHtml = '<div class="treasure-strip ' + tr.cls + '"><span>' + tr.icon + ' ' + tr.name + '</span>' + badge + '</div>';
+      }
+
+      var occHtml = '<div class="empty-slot">空點（待潛入）</div>';
+      if (sl.owner >= 0) {
+        var op = G.players[sl.owner];
+        var cls = sl.awk ? 'vet' : 'rookie';
+        occHtml =
+          '<div class="minion-card ' + cls + '" style="border-color:' + op.gang.color + ';">' +
+            '<div class="minion-row">' +
+              '<span class="minion-gang">' + escapeHtml(getPlayerIconLabel(op)) + '</span>' +
+              '<span class="state-tag">' + (sl.awk ? '老手' : '菜鳥') + '</span>' +
+            '</div>' +
+            (sl.sh ? '<div class="amulet-tag">🛡️ 護身符 (+1幣保障)</div>' : '') +
+          '</div>';
+      }
+
+      html +=
+        '<div class="' + classes.join(' ') + '" ' + dataAttrs + '>' +
+          '<div class="room-top">' +
+            '<div class="room-id-group">' +
+              '<span class="room-num">' + rm + '</span>' +
+              '<div>' +
+                '<div class="room-title">' + meta.role + '</div>' +
+                '<div class="room-sub">' + meta.place + '</div>' +
+              '</div>' +
+            '</div>' +
+            (G.useVP ? ('<span class="vp-badge ' + (isRedBoosted ? 'red-boost' : '') + '">+' + vp + '分</span>') : '') +
+          '</div>' +
+          (G.dice === rm ? ('<div class="dice-pin">🎲 本回合起點 ' + rm + '</div>') : '') +
+          treasureHtml +
+          '<div class="occupant-slot">' + occHtml + '</div>' +
+          actionTagHtml +
+          '<div class="room-skill-hint"><strong>【' + meta.skill + '】</strong>' + meta.desc + '</div>' +
+        '</div>';
+    }
+    grid.innerHTML = html;
   }
-}
 
-function openReport() {
-  if (!G) return;
-  const md = buildTelemetryMarkdown();
-  document.getElementById('reportText').value = md;
-  const sum = document.getElementById('reportSummary');
-  const wp = G.winnerSeatId !== null ? `P${G.winnerSeatId+1} ${G.players[G.winnerSeatId].name} (${G.players[G.winnerSeatId].persona})` : '進行中';
-  sum.innerHTML = `
-    <div class="kpi-item">獲勝者：<b>${wp}</b></div>
-    <div class="kpi-item">輪次 / 總動：<b>${G.round} 輪 / ${G.tel.totalTurns} 動</b></div>
-    <div class="kpi-item">順 / 改 / 直 / 休：<b>${G.tel.phase2Choices.direct_0c} / ${G.tel.phase2Choices.shift_1c} / ${G.tel.phase2Choices.heavyIntuition} / ${G.tel.phase2Choices.rest_2coin}</b></div>
-    <div class="kpi-item">#3 助攻得分：<b>+${G.tel.cards[3].assistedPoints} 分</b></div>
-  `;
-  document.getElementById('reportModal').classList.add('show');
-}
-function closeReport() { document.getElementById('reportModal').classList.remove('show'); }
+  function renderPlayers() {
+    var list = document.getElementById('playersList');
+    document.getElementById('modeSummaryTag').textContent = !G.useVP
+      ? (G.useWild ? '純寶物：委託(2換1開)' : '純寶物：嚴格委託')
+      : (G.useContracts ? '雙條件：10分 OR 委託' : '純 V14.3：10分');
 
-function copyReport() {
-  const ta = document.getElementById('reportText');
-  ta.select();
-  ta.setSelectionRange(0, 999999);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(ta.value).then(() => alert('已複製完整戰報到剪貼簿！'));
+    var html = '';
+    G.players.forEach(function (p) {
+      var boxCls = ['player-box'];
+      if (G.phase !== 'OVER' && G.turnIdx === p.id) boxCls.push('active-turn');
+      if (G.phase === 'OVER' && G.winner === p.id) boxCls.push('winner-box');
+
+      var vpTrackHtml = '';
+      if (G.useVP) {
+        var pips = '';
+        for (var i = 1; i <= 10; i++) {
+          var filled = i <= p.score ? 'filled' : '';
+          var redMark = (G.useRed && i === 7) ? 'red-mark' : '';
+          pips += '<div class="vp-pip ' + filled + ' ' + redMark + '">' + i + '</div>';
+        }
+        vpTrackHtml = '<div class="vp-track">' + pips + '</div>';
+      }
+
+      var lootHtml = '';
+      if (G.useContracts) {
+        var chips = TREASURES.map(function (tr) {
+          var cnt = p.have[tr.id];
+          return '<span class="loot-chip ' + (cnt > 0 ? (tr.cls + ' has-some') : '') + '">' + tr.icon + '×' + cnt + '</span>';
+        }).join('');
+        lootHtml = '<div class="loot-row"><span style="color:var(--muted);font-weight:700;">已收寶物：</span>' + chips + '</div>';
+      }
+
+      var contractHtml = '';
+      if (G.useContracts && p.contract) {
+        var isHuman = p.ctrl === 'human';
+        var isHidden = isHuman ? !!UI_STATE.hiddenContracts[p.id] : (!PEEK_AI && G.phase !== 'OVER');
+        var effRem = calcEffMiss(p.contract.req, p.have, G.useWild);
+        var done = effRem === 0;
+
+        if (isHidden) {
+          var rightEl = isHuman
+            ? '<button class="sm" data-action="toggle-contract" data-pid="' + p.id + '">👁️ 查看委託</button>'
+            : '<span style="font-size:11px;color:var(--muted);">（開偷看或終局亮牌）</span>';
+          contractHtml =
+            '<div class="contract-box">' +
+              '<div class="contract-top"><span>🔒 秘密委託單（暗蓋）</span>' + rightEl + '</div>' +
+            '</div>';
+        } else {
+          var rightEl2 = isHuman
+            ? '<button class="sm" data-action="toggle-contract" data-pid="' + p.id + '">🙈 遮蔽</button>'
+            : '<span style="font-size:11px;color:var(--gold);">' + (G.phase === 'OVER' ? '終局亮牌' : '上帝視角') + '</span>';
+          var reqPills = TREASURES.filter(function (tr) { return p.contract.req[tr.id] > 0; }).map(function (tr) {
+            var need = p.contract.req[tr.id];
+            var got = Math.min(p.have[tr.id], need);
+            var met = got >= need;
+            return '<span class="req-pill ' + (met ? 'met' : '') + '">' + tr.icon + tr.name + ' ' + got + '/' + need + (met ? ' ✓' : '') + '</span>';
+          }).join('');
+
+          var wildBarHtml = '';
+          if (G.useWild) {
+            var ex = calcExcess(p.contract.req, p.have);
+            var wc = Math.floor(ex / 2);
+            wildBarHtml = '<div class="wild-bar">' + (done
+              ? ('♻️ 多餘 ' + ex + ' 件 → 已折抵 ' + wc + ' 萬用｜已通關！')
+              : ('♻️ 多餘 ' + ex + ' 件 → 可抵 ' + wc + ' 萬用｜還差 ' + effRem + ' 件通關')
+            ) + '</div>';
+          }
+
+          contractHtml =
+            '<div class="contract-box ' + (done ? 'done' : '') + '">' +
+              '<div class="contract-top"><span>📜 ' + p.contract.code + ' ' + p.contract.title + '</span>' + rightEl2 + '</div>' +
+              '<div class="contract-reqs">' + reqPills + '</div>' +
+              wildBarHtml +
+            '</div>';
+        }
+      }
+
+      var ctrlLbl = p.ctrl === 'human' ? '人類' : (p.ctrl === 'pro' ? '專家AI' : '中階AI');
+      var coinsVisual = '🪙'.repeat(p.coins) + '<span style="opacity:0.22">' + '🪙'.repeat(5 - p.coins) + '</span>';
+      var rightStat = G.useVP ? ('🏆 ' + p.score + '/10') : ('📦 已收 ' + p.totalLoot + ' 件');
+      var avgSec = p.turnsTaken > 0 ? (p.thinkMs / 1000 / p.turnsTaken).toFixed(1) : '0.0';
+
+      html +=
+        '<div class="' + boxCls.join(' ') + '">' +
+          '<div class="p-head">' +
+            '<div class="p-name" style="color:' + p.gang.color + '">' +
+              escapeHtml(getPlayerIconLabel(p)) +
+              '<span class="p-type">' + ctrlLbl + '</span>' +
+              '<button class="edit-name-btn" data-action="open-rename" data-pid="' + p.id + '" title="修改老大名字">✏️</button>' +
+            '</div>' +
+            '<div style="font-size:13px;font-weight:800;">' + rightStat + '</div>' +
+          '</div>' +
+          vpTrackHtml +
+          '<div class="p-stats">' +
+            '<span>經費 ' + p.coins + '/5：' + coinsVisual + '</span>' +
+            '<span style="color:var(--muted);font-size:11px;">⏱️ ' + formatMMSS(p.thinkMs) + '（均 ' + avgSec + 's/動）</span>' +
+          '</div>' +
+          lootHtml +
+          contractHtml +
+        '</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  function renderLog() {
+    var el = document.getElementById('logList');
+    document.getElementById('logCount').textContent = G.logs.length + ' 則';
+    el.innerHTML = G.logs.slice(0, 120).map(function (item) {
+      return '<div class="log-item ' + item.cls + '">' + escapeHtml(item.text) + '</div>';
+    }).join('');
+  }
+
+  // ==================== 7. MODALS & EXPORT ====================
+  function syncWildBoxForMode(mode, autoSet) {
+    var wrap = document.getElementById('wildToggleWrap');
+    var cb = document.getElementById('cfgWild');
+    var hasLoot = usesContractsMode(mode);
+    wrap.style.display = hasLoot ? '' : 'none';
+    if (autoSet) {
+      cb.checked = isPureLootMode(mode);
+    }
+  }
+
+  function openSetup() {
+    document.getElementById('cfgPlayers').value = String(UI_CFG.nPlayers);
+    document.getElementById('cfgLayout').value = UI_CFG.layout;
+    document.getElementById('cfgMode').value = UI_CFG.mode;
+    document.getElementById('cfgWild').checked = !!UI_CFG.useWild;
+    document.getElementById('cfgSpeed').value = String(UI_CFG.speed);
+    document.getElementById('cfgAutoRoll').checked = !!UI_CFG.autoRoll;
+    syncWildBoxForMode(UI_CFG.mode, false);
+    renderSeatConfig();
+    document.getElementById('setupModal').classList.add('open');
+  }
+
+  function renderSeatConfig() {
+    var n = parseInt(document.getElementById('cfgPlayers').value, 10);
+    var grid = document.getElementById('seatConfigGrid');
+    var html = '';
+    for (var i = 0; i < n; i++) {
+      var g = GANGS[i];
+      var cur = UI_CFG.seats[i] || (i === 0 ? 'human' : 'pro');
+      var curName = (UI_CFG.names && UI_CFG.names[i]) ? UI_CFG.names[i] : '';
+      html +=
+        '<div class="seat-card">' +
+          '<div class="seat-card-top">' +
+            '<span style="font-weight:800;color:' + g.color + '">' + g.icon + ' ' + g.name + '</span>' +
+            '<select id="seatCtrl_' + i + '">' +
+              '<option value="human" ' + (cur === 'human' ? 'selected' : '') + '>人類玩家</option>' +
+              '<option value="pro" ' + (cur === 'pro' ? 'selected' : '') + '>專家 AI</option>' +
+              '<option value="bal" ' + (cur === 'bal' ? 'selected' : '') + '>中階 AI</option>' +
+            '</select>' +
+          '</div>' +
+          '<input type="text" class="seat-name-input" id="seatName_' + i + '" maxlength="16" value="' + escapeHtml(curName) + '" placeholder="老大名字（選填，例如：阿明）">' +
+        '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function startGameFromSetup() {
+    var n = parseInt(document.getElementById('cfgPlayers').value, 10);
+    var seats = [];
+    var names = [];
+    for (var i = 0; i < 4; i++) {
+      var sel = document.getElementById('seatCtrl_' + i);
+      seats.push(sel ? sel.value : (UI_CFG.seats[i] || 'pro'));
+      var inp = document.getElementById('seatName_' + i);
+      names.push(inp ? inp.value.trim().slice(0, 16) : ((UI_CFG.names && UI_CFG.names[i]) || ''));
+    }
+    safeSave(STORAGE_KEY_NAMES, names);
+
+    var mode = document.getElementById('cfgMode').value;
+    UI_CFG = {
+      nPlayers: n,
+      seats: seats,
+      names: names,
+      layout: document.getElementById('cfgLayout').value,
+      mode: mode,
+      useWild: usesContractsMode(mode) && document.getElementById('cfgWild').checked,
+      speed: parseInt(document.getElementById('cfgSpeed').value, 10),
+      autoRoll: document.getElementById('cfgAutoRoll').checked
+    };
+    closeModal('setupModal');
+    createNewGame(UI_CFG);
+    showToast('新局已開始！');
+  }
+
+  function openRenameModal(pid) {
+    if (!G || !G.players[pid]) return;
+    UI_STATE.renamePid = pid;
+    var p = G.players[pid];
+    document.getElementById('renameModalTitle').textContent = '✏️ 修改 ' + p.gang.icon + ' ' + p.gang.name + ' 老大名字';
+    var inp = document.getElementById('renameInput');
+    inp.value = p.customName || '';
+    document.getElementById('renameModal').classList.add('open');
+    setTimeout(function () {
+      inp.focus();
+      inp.select();
+    }, 50);
+  }
+
+  function confirmRename() {
+    var pid = UI_STATE.renamePid;
+    if (pid === null || !G || !G.players[pid]) return;
+    var val = document.getElementById('renameInput').value.trim().slice(0, 16);
+    G.players[pid].customName = val;
+    if (G.cfg && Array.isArray(G.cfg.names)) G.cfg.names[pid] = val;
+    if (Array.isArray(UI_CFG.names)) {
+      UI_CFG.names[pid] = val;
+      safeSave(STORAGE_KEY_NAMES, UI_CFG.names);
+    }
+    closeModal('renameModal');
+    UI_STATE.renamePid = null;
+    renderAll();
+    showToast(val ? ('已更新老大名字為「' + val + '」') : '已恢復預設幫派名');
+  }
+
+  function openRef() {
+    var cm = (G && G.useContracts) ? G.cfg.mode : 'sc_3100_r7';
+    var cards = buildContracts(cm);
+    if (cm === 'pure_loot_2111') {
+      document.getElementById('refContractTitle').textContent = '委託單一覽：4 張【2+1+1+1 均衡委託單】（32 張寶物牌庫）';
+      document.getElementById('refContractDesc').textContent = '每張要求 1 類核心寶物 2 件 ＋ 其餘 3 類各 1 件（共 5 件），4 張難度完全對稱。';
+    } else if (cm === 'pure_loot_3100' || cm === 'sc_3100_r7') {
+      document.getElementById('refContractTitle').textContent = '委託單一覽：12 張【3+1 核心委託單】（32 張寶物牌庫）';
+      document.getElementById('refContractDesc').textContent = '每張要求 3 件核心寶物 ＋ 1 件副寶物（共 4 件），12 張難度完全對稱。';
+    } else {
+      document.getElementById('refContractTitle').textContent = '委託單一覽：12 張【2+2+1 雙核委託單】（32 張寶物牌庫）';
+      document.getElementById('refContractDesc').textContent = '每張要求 2 類各 2 件 ＋ 1 類 1 件（共 5 件，另 1 類完全不需要），12 張難度完全對稱。';
+    }
+
+    document.getElementById('refContractGrid').innerHTML = cards.map(function (c) {
+      var reqTxt = TREASURES.filter(function (t) { return c.req[t.id] > 0; })
+        .map(function (t) { return t.icon + t.name + '×' + c.req[t.id]; }).join(' ＋ ');
+      return '<div class="c12-card"><div class="cid">' + c.code + '</div><div class="cname">' + c.title + '</div><div>' + reqTxt + '</div></div>';
+    }).join('');
+    document.getElementById('refModal').classList.add('open');
+  }
+
+  function closeModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  function buildExportMarkdown() {
+    flushTimeDelta();
+    var now = new Date();
+    var stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    var tag = G.cfg.mode.toUpperCase();
+    var lay = G.cfg.layout === 'random' ? 'RND' : 'FIX';
+    LAST_EXPORT_NAME = 'V14.3_' + lay + '_' + tag + '_' + G.players.length + 'P_' + stamp + '.md';
+
+    var avgRoundMs = G.round > 0 ? Math.round(G.elapsedMs / G.round) : 0;
+    var avgTurnSec = G.stats.turns > 0 ? (G.elapsedMs / 1000 / G.stats.turns).toFixed(1) : '0.0';
+
+    var lines = [
+      '# 《盜亦有道：誰是頭號大盜》試玩戰報',
+      '- **版本模式**：' + getModeLabel(G.cfg.mode, G.useWild),
+      '- **平面圖**：' + (G.cfg.layout === 'random' ? '隨機 2×3' : '固定 2×3') + '（上排 ' + G.boardOrder.slice(0, 3).join('-') + ' ／ 下排 ' + G.boardOrder.slice(3).join('-') + '）',
+      '- **總輪數**：' + G.round + ' 輪（' + (G.phase === 'OVER' ? '已結束' : '進行中') + '）',
+      '- **總耗時**：' + formatDurationText(G.elapsedMs) + '（平均每輪 ' + formatDurationText(avgRoundMs) + ' ／ 平均每動 ' + avgTurnSec + ' 秒）',
+      '- **獲勝判定**：' + (G.winType || '進行中'),
+      '- **紅線啟動**：' + (G.useVP && G.useRed ? (G.stats.redRound ? ('第 ' + G.stats.redRound + ' 輪') : '未觸發') : '本局停用'),
+      '- **行動統計**：買情報 ' + G.stats.shifts + ' ｜ 打通關 ' + G.stats.hiUsed + ' ｜ 避風頭 ' + G.stats.rests + ' ｜ 升格 ' + G.stats.promotes + ' ｜ #3 開鎖 ' + G.stats.c3Assists + ' ｜ 護身符 ' + G.stats.shields + ' ｜ 見好就收 ' + G.stats.retreats,
+      '',
+      '## 各幫派結果',
+      G.useVP
+        ? '| 幫派（老大） | 控制 | 戰利品 | 餘幣 | 思考時間 | 已收寶物 | 秘密委託單 |'
+        : '| 幫派（老大） | 控制 | 總寶物 | 餘幣 | 思考時間 | 已收寶物 | 秘密委託單 |',
+      '| :--- | :---: | :---: | :---: | :---: | :--- | :--- |'
+    ];
+    G.players.forEach(function (p) {
+      var lootStr = G.useContracts ? TREASURES.map(function (t) { return t.icon + p.have[t.id]; }).join(' ') : '—';
+      var conStr = p.contract ? (p.contract.code + ' ' + p.contract.title) : '—';
+      var winMark = G.winner === p.id ? ' 🏆' : '';
+      var mainCol = G.useVP ? (p.score + '/10') : (p.totalLoot + ' 件');
+      var thinkCol = formatMMSS(p.thinkMs);
+      lines.push('| ' + getPlayerIconLabel(p) + winMark + ' | ' + p.ctrl + ' | ' + mainCol + ' | ' + p.coins + '/5 | ' + thinkCol + ' | ' + lootStr + ' | ' + conStr + ' |');
+    });
+    lines.push('', '## 逐動紀錄', '');
+    G.mdLogs.forEach(function (l) { lines.push('- ' + l); });
+    return lines.join('\n');
+  }
+
+  function openExportModal() {
+    if (!G) return;
+    document.getElementById('exportText').value = buildExportMarkdown();
+    document.getElementById('copyFeedback').textContent = '';
+    document.getElementById('exportModal').classList.add('open');
+  }
+
+  function copyExportText() {
+    var ta = document.getElementById('exportText');
+    var fb = document.getElementById('copyFeedback');
+    ta.focus();
+    ta.select();
+    try {
+      var ok = document.execCommand('copy');
+      if (ok) {
+        fb.textContent = '✓ 已複製！';
+        showToast('已複製戰報 Markdown！');
+        return;
+      }
+    } catch (e) {}
+    fb.textContent = '請長按文字框手動全選複製';
+  }
+
+  function downloadExportFile() {
+    var text = document.getElementById('exportText').value;
+    try {
+      var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = LAST_EXPORT_NAME;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      showToast('已開始下載 .md 戰報');
+    } catch (e) {
+      showToast('此預覽環境不支援下載，請改用「複製戰報」');
+    }
+  }
+
+  // ==================== 8. EVENT DELEGATION & SAFE INIT ====================
+  function handleDelegatedClick(e) {
+    var closeTarget = e.target.closest('[data-close-modal]');
+    if (closeTarget) {
+      closeModal(closeTarget.getAttribute('data-close-modal'));
+      return;
+    }
+
+    if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+      e.target.classList.remove('open');
+      return;
+    }
+
+    var el = e.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    var act = el.getAttribute('data-action');
+
+    if (act === 'open-setup') { openSetup(); return; }
+    if (act === 'start-setup') { startGameFromSetup(); return; }
+    if (act === 'restart-same') { createNewGame(G.cfg); return; }
+    if (act === 'undo') { undoTurn(); return; }
+    if (act === 'toggle-peek') { PEEK_AI = !PEEK_AI; renderAll(); return; }
+    if (act === 'open-ref') { openRef(); return; }
+    if (act === 'export-md') { openExportModal(); return; }
+    if (act === 'copy-export') { copyExportText(); return; }
+    if (act === 'download-export') { downloadExportFile(); return; }
+    if (act === 'open-rename') {
+      openRenameModal(parseInt(el.getAttribute('data-pid'), 10));
+      return;
+    }
+    if (act === 'confirm-rename') {
+      confirmRename();
+      return;
+    }
+    if (act === 'toggle-contract') {
+      var pidC = parseInt(el.getAttribute('data-pid'), 10);
+      UI_STATE.hiddenContracts[pidC] = !UI_STATE.hiddenContracts[pidC];
+      renderPlayers();
+      renderBoard();
+      return;
+    }
+
+    if (act === 'toggle-pause') {
+      if (!G || G.phase === 'OVER') return;
+      if (!G.paused) {
+        flushTimeDelta();
+        clearAITimer();
+        G.paused = true;
+      } else {
+        G.paused = false;
+        G.lastTickAt = Date.now();
+        scheduleNextIfNeeded();
+      }
+      renderAll();
+      showToast(G.paused ? '計時已暫停' : '計時已繼續');
+      return;
+    }
+
+    // Gameplay actions blocked while paused
+    if (G && G.paused) {
+      showToast('目前計時暫停中，請先按「▶️ 繼續計時」');
+      return;
+    }
+
+    if (act === 'roll-dice') { doRollDice(); return; }
+    if (act === 'rest') { executeRest(); return; }
+
+    if (act === 'step2') {
+      var X = parseInt(el.getAttribute('data-room'), 10);
+      var cost = parseInt(el.getAttribute('data-cost'), 10);
+      var intu = el.getAttribute('data-intu') === '1';
+      executeStep2Opt({ X: X, cost: cost, intu: intu });
+      return;
+    }
+
+    if (act === 'enter-skill') {
+      if (G && G.pushedRoom === 4) {
+        executeStep4Action({ type: 'SKILL', card: 4, copyCard: 0, tgt: 0 });
+      } else {
+        UI_STATE.step4Mode = 'skill';
+        UI_STATE.borrowSkill = null;
+        renderAll();
+      }
+      return;
+    }
+
+    if (act === 'enter-retreat') {
+      UI_STATE.step4Mode = 'retreat';
+      renderAll();
+      return;
+    }
+
+    if (act === 'step4-back') {
+      UI_STATE.step4Mode = null;
+      UI_STATE.borrowSkill = null;
+      renderAll();
+      return;
+    }
+
+    if (act === 'borrow-back') {
+      UI_STATE.borrowSkill = null;
+      renderAll();
+      return;
+    }
+
+    if (act === 'pick-borrow') {
+      var sc = parseInt(el.getAttribute('data-sc'), 10);
+      if (sc === 4) {
+        executeStep4Action({ type: 'SKILL', card: 1, copyCard: 4, tgt: 0 });
+      } else {
+        UI_STATE.borrowSkill = sc;
+        renderAll();
+      }
+      return;
+    }
+
+    if (act === 'step4-skill') {
+      var card = parseInt(el.getAttribute('data-card'), 10);
+      var copyCard = parseInt(el.getAttribute('data-cc'), 10);
+      var tgt = parseInt(el.getAttribute('data-room'), 10);
+      executeStep4Action({ type: 'SKILL', card: card, copyCard: copyCard, tgt: tgt });
+      return;
+    }
+
+    if (act === 'step4-retreat') {
+      var tgtR = parseInt(el.getAttribute('data-room'), 10);
+      executeStep4Action({ type: 'RETREAT', card: tgtR, copyCard: 0, tgt: tgtR });
+      return;
+    }
+
+    if (act === 'step4-end') {
+      executeStep4Action({ type: 'END', card: 0, copyCard: 0, tgt: 0 });
+      return;
+    }
+  }
+
+  function initApp() {
+    try {
+      document.addEventListener('click', handleDelegatedClick);
+      document.getElementById('cfgPlayers').addEventListener('change', renderSeatConfig);
+      document.getElementById('cfgMode').addEventListener('change', function (e) {
+        syncWildBoxForMode(e.target.value, true);
+      });
+      document.getElementById('renameInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') confirmRename();
+      });
+      createNewGame(UI_CFG);
+    } catch (err) {
+      showError(err && err.message ? err.message : String(err));
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
   } else {
-    document.execCommand('copy');
-    alert('已複製完整戰報到剪貼簿！');
+    initApp();
   }
-}
-
-function downloadReport() {
-  const md = buildTelemetryMarkdown();
-  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const fn = `V14_W${G.config.maxShift}_${G.players.length}P_${ts}.md`;
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = fn;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-// Init
-if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  restartSameConfig();
-}
+})();
 </script>
 </body>
 </html>
